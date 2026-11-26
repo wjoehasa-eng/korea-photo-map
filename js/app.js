@@ -47,6 +47,45 @@ function toast(msg, ms = 2600) {
   toastTimer = setTimeout(() => { t.hidden = true; }, ms);
 }
 
+// ── #s= 자동 연결 (공용 PC에서도 주소 한 줄로 드라이브 연결) ──
+function b64e(s) {
+  try {
+    return btoa(unescape(encodeURIComponent(String(s ?? ""))))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  } catch { return ""; }
+}
+function b64d(s) {
+  try {
+    let t = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (t.length % 4) t += "=";
+    return decodeURIComponent(escape(atob(t)));
+  } catch { return ""; }
+}
+function readConnHash() {
+  const m = String(location.hash || "").match(/[#&]s=([^&]+)/);
+  if (!m) return "";
+  let raw = "";
+  try { raw = decodeURIComponent(m[1]); } catch { raw = m[1]; }
+  let v = b64d(raw);
+  if (!/^https?:\/\//i.test(v) && /^https?:\/\//i.test(raw)) v = raw;
+  return /^https?:\/\//i.test(v) ? v : "";
+}
+function pageLink(url) {
+  return location.origin + location.pathname + "#s=" + b64e(url);
+}
+function copyPageLink() {
+  const u = cloud.getUrl();
+  if (!/^https?:\/\//i.test(u)) {
+    setCloudStatus("주소를 먼저 저장해 주세요", "err");
+    return;
+  }
+  const link = pageLink(u);
+  const done = () => { setCloudStatus("이 페이지 링크를 복사했어요. 즐겨찾기에 넣어 두면 공용 PC에서도 한 번에 연결됩니다.", "ok"); toast("링크를 복사했어요"); };
+  const fallback = () => { try { window.prompt("아래 링크를 복사하세요", link); } catch { /* noop */ } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, fallback);
+  else fallback();
+}
+
 function confirmAction(message, { ok = "확인", cancel = "취소" } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
@@ -200,6 +239,12 @@ function forgetURLs(photoId) {
 // ── 초기 로드 ────────────────────────────────────────────────
 async function init() {
   registerServiceWorker();
+  /* #s= 링크로 열렸으면 주소를 저장하고 해시는 지운 뒤, 바로 드라이브와 맞춘다. */
+  const hashUrl = readConnHash();
+  if (hashUrl) {
+    cloud.setUrl(hashUrl);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch { /* noop */ }
+  }
   await openDB();
   const res = await fetch("data/regions.json");
   state.data = await res.json();
@@ -215,7 +260,7 @@ async function init() {
   await refreshAll({ animateMap: false });
   $("mapHint").classList.toggle("gone", state.visited.size > 0);
   if (!location.hash) setTimeout(() => $("mapHint").classList.add("gone"), 9000);
-  if (cloud.enabled()) setTimeout(() => cloudSyncNow({ quiet: true }), 500);
+  if (cloud.enabled()) setTimeout(() => cloudSyncNow({ quiet: true }), hashUrl ? 0 : 500);
 }
 
 async function refreshAll({ animateMap = true } = {}) {
@@ -1046,6 +1091,7 @@ function bindCloud() {
   });
   $("cloudSync").addEventListener("click", () => cloudSyncNow());
   $("cloudPushAll").addEventListener("click", cloudPushAll);
+  $("cloudCopyLink").addEventListener("click", copyPageLink);
 }
 
 // ── 모바일 하단 시트: 손잡이·헤더를 아래로 끌어 닫기 ──────
