@@ -258,6 +258,9 @@ async function init() {
   bindUI();
   cloud.setRegionNameResolver((code) => state.map.regionByCode.get(code)?.name || "");
   await refreshAll({ animateMap: false });
+  if (window.LoadGate) {
+    if (state.trips.length || !cloud.enabled()) LoadGate.done();   /* 이 기기에 모은 기록이 있으면 바로 보여 준다 */
+  }
   $("mapHint").classList.toggle("gone", state.visited.size > 0);
   if (!location.hash) setTimeout(() => $("mapHint").classList.add("gone"), 9000);
   if (cloud.enabled()) setTimeout(() => cloudSyncNow({ quiet: true }), hashUrl ? 0 : 500);
@@ -1033,6 +1036,7 @@ async function cloudSyncNow({ quiet = false } = {}) {
   } finally {
     state.syncing = false;
     syncBtn.disabled = false;
+    if (window.LoadGate) LoadGate.done();
   }
 }
 
