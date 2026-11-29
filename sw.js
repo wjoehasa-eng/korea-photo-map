@@ -6,7 +6,7 @@
  * (v2의 '캐시 먼저'는 index.html만 새로 받고 js/app.js는 옛 파일을 계속 돌려줘서
  *  ⋯ → ☁️ 구글 드라이브 연동 같은 새 기능이 설치형 앱에서 동작하지 않았다.)
  */
-const VERSION = "kpm-v5";
+const VERSION = "kpm-v6";
 const CACHE = `kpm-shell-${VERSION}`;
 const CACHE_PREFIX = "kpm-shell-"; // 이 앱의 캐시만 지운다(github.io 한 origin에 다른 앱 캐시도 있다)
 const NETWORK_TIMEOUT = 3000; // 이보다 느리면 캐시로 먼저 열고, 네트워크는 뒤에서 반영
