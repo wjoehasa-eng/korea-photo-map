@@ -5,7 +5,9 @@
  * 앱(https://wjoehasa-eng.github.io/korea-photo-map/)이 웹앱 주소로 불러갑니다.
  *
  * 시트 구성
- * - 여행기록: 여행 한 건 = 한 줄 (id, regionCode, ..., coverPhotoId = 그 일기의 대표 사진)
+ * - 여행기록: 여행 한 건 = 한 줄 (id, regionCode, ..., coverPhotoId, createdAt, tags)
+ *   · tags 열은 v2.1에서 추가되었습니다. 기존 시트에는 처음 읽을 때 'tags' 머리글이 자동으로 붙고,
+ *     기존 8열 시트도 그대로 동작합니다(빈 값 = 태그 없음).
  * - 사진: 사진 한 장 = 한 줄 (driveFileId, isCover, order …)
  * - 지역: 지역마다 지도에 칠할 대표 사진 한 장 (regionCode, coverPhotoId = 지도 대표 사진)
  * - 설정: 메타 정보
@@ -24,6 +26,8 @@
  * - 이 스크립트는 비공개 시트와 폴더에만 접근하고, 파일을 외부에 공개하지 않습니다.
  * - 앱은 사진을 '주소를 아는 사람'만 열 수 있는 웹앱을 통해 받아 갑니다.
  *   따라서 웹앱 주소는 비밀번호처럼 다루고, 공개 저장소·SNS에 올리지 마세요.
+ * - 아래 SECRET 에 값을 넣으면 앱의 '비밀 토큰'과 같은 값이 있어야만 요청을 받습니다.
+ *   비워 두면(기본값 "") 예전처럼 주소만으로 동작합니다.
  * - 파일 이름은 사진마다 고유한 photoId 로 저장됩니다(사진 원본 파일명은 시트의 fileName 열에 남습니다).
  */
 
@@ -32,6 +36,10 @@
 var SPREADSHEET_ID = 'YOUR_SPREADSHEET_ID';
 var PHOTO_FOLDER_ID = 'YOUR_PHOTO_FOLDER_ID';
 
+/* 보안을 강화하려면 여기에 나만의 비밀 토큰을 넣고, 앱의 '구글 드라이브 연동 → 비밀 토큰'에도 같은 값을 입력하세요.
+ * 비워 두면 기존처럼 토큰 없이 동작합니다. (주소를 아는 사람만 쓸 수 있게 하려면 값을 넣으세요) */
+var SECRET = "";
+
 /* ── 시트 정의 ──────────────────────────────────────────── */
 
 var SH_TRIPS = '여행기록';
@@ -39,11 +47,11 @@ var SH_PHOTOS = '사진';
 var SH_REGIONS = '지역';
 var SH_META = '설정';
 
-var H_TRIPS = ['id', 'regionCode', 'regionName', 'date', 'title', 'memo', 'coverPhotoId', 'createdAt'];
+var H_TRIPS = ['id', 'regionCode', 'regionName', 'date', 'title', 'memo', 'coverPhotoId', 'createdAt', 'tags'];
 var H_PHOTOS = ['photoId', 'tripId', 'regionCode', 'driveFileId', 'fileName', 'mimeType', 'isCover', 'order', 'createdAt'];
 var H_REGIONS = ['regionCode', 'regionName', 'coverPhotoId', 'updatedAt'];
 
-var APP_VERSION = 2;
+var APP_VERSION = '2.1';
 var TZ = 'Asia/Seoul';
 
 /* ── 진입점 ─────────────────────────────────────────────── */
@@ -55,6 +63,7 @@ function doGet(e) {
     if (Object.prototype.hasOwnProperty.call(p, k)) req[k] = p[k];
   }
   if (!req.action) req.action = 'ping';
+  if (SECRET && req.token !== SECRET) return json_({ ok: false, error: '비밀 토큰이 맞지 않아요' });
   return handle_(req);
 }
 
@@ -66,6 +75,9 @@ function doPost(e) {
     if (!req || typeof req !== 'object') req = {};
   } catch (err) {
     return json_({ ok: false, error: '요청 본문(JSON)을 읽지 못했습니다.' });
+  }
+  if (SECRET && req.token !== SECRET) {
+    return json_({ ok: false, error: '비밀 토큰이 맞지 않아요' });
   }
   var p = (e && e.parameter) || {};
   if (!req.action && p.action) req.action = p.action;
@@ -216,13 +228,14 @@ function saveTrip_(req) {
     str_(t.memo, old && old.memo),
     str_(t.coverPhotoId, old && old.coverPhotoId),
     str_(t.createdAt, (old && old.createdAt) || new Date().toISOString()),
+    tagsCell_(t.tags !== undefined ? t.tags : old && old.tags),
   ];
 
   if (old) table.sheet.getRange(old._row, 1, 1, H_TRIPS.length).setValues([row]);
   else table.sheet.appendRow(row);
 
   touchMeta_();
-  return { ok: true, trip: toTrip_({ _row: old ? old._row : 0, id: row[0], regionCode: row[1], regionName: row[2], date: row[3], title: row[4], memo: row[5], coverPhotoId: row[6], createdAt: row[7] }) };
+  return { ok: true, trip: toTrip_({ _row: old ? old._row : 0, id: row[0], regionCode: row[1], regionName: row[2], date: row[3], title: row[4], memo: row[5], coverPhotoId: row[6], createdAt: row[7], tags: row[8] }) };
 }
 
 /* ── 사진 업로드 ────────────────────────────────────────── */
@@ -511,6 +524,7 @@ function sheet_(name, headers) {
 
 function readTable_(name, headers) {
   var sh = sheet_(name, headers);
+  if (name === SH_TRIPS) ensureTagsColumn_(sh);
   var last = sh.getLastRow();
   if (last < 1) return { sheet: sh, headers: headers, rows: [] };
   var width = Math.max(headers.length, 1);
@@ -543,6 +557,25 @@ function ensureSheets_() {
     if (sh.getLastRow() === 0) {
       sh.getRange(1, 1, 1, defs[i].headers.length).setValues([defs[i].headers]);
     }
+    if (defs[i].name === SH_TRIPS) ensureTagsColumn_(sh);
+  }
+}
+
+/** 기존 8열 여행기록 시트에 tags 열을 한 번만 자동으로 붙인다(기존 데이터는 그대로). */
+function ensureTagsColumn_(sh) {
+  try {
+    if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, H_TRIPS.length).setValues([H_TRIPS]);
+      return;
+    }
+    var lastCol = Math.max(sh.getLastColumn(), 1);
+    var header = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+    for (var i = 0; i < header.length; i++) {
+      if (String(header[i] || '').trim() === 'tags') return;
+    }
+    sh.getRange(1, lastCol + 1, 1, 1).setValue('tags');
+  } catch (e) {
+    // 열을 못 늘려도 나머지 기능은 그대로 동작한다.
   }
 }
 
@@ -616,6 +649,28 @@ function bool_(v) {
   return s === 'TRUE' || s === '1' || s === 'Y' || s === 'YES';
 }
 
+/** 태그는 배열·쉼표·공백 어느 쪽으로 와도 최대 10개 문자열 배열로 맞춘다. */
+function tagsStr_(v) {
+  var arr;
+  if (Object.prototype.toString.call(v) === '[object Array]') arr = v;
+  else arr = String(v === undefined || v === null ? '' : v).split(/[,\s]+/);
+  var out = [];
+  var seen = {};
+  for (var i = 0; i < arr.length; i++) {
+    var t = String(arr[i] === undefined || arr[i] === null ? '' : arr[i]).replace(/^#+/, '').trim();
+    if (!t || seen[t]) continue;
+    seen[t] = true;
+    out.push(t);
+    if (out.length >= 10) break;
+  }
+  return out;
+}
+
+/** 시트에는 "가족,캠핑" 처럼 한 칸에 저장한다. */
+function tagsCell_(v) {
+  return tagsStr_(v).join(',');
+}
+
 function dateStr_(v) {
   if (v === undefined || v === null || v === '') return '';
   if (Object.prototype.toString.call(v) === '[object Date]') return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
@@ -639,6 +694,7 @@ function toTrip_(r) {
     memo: str_(r.memo),
     coverPhotoId: str_(r.coverPhotoId),
     createdAt: isoStr_(r.createdAt),
+    tags: tagsStr_(r.tags),
   };
 }
 

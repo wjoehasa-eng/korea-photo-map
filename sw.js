@@ -2,11 +2,11 @@
  * 안드로이드 크롬 WebAPK 설치 조건(오프라인에서도 앱 셸 응답)을 채우고,
  * 지하철·산속처럼 신호가 약한 곳에서도 앱이 바로 열리게 한다.
  *
- * kpm-v3: 앱 코드·문서를 '네트워크 우선'으로 바꿨다.
- * (v2의 '캐시 먼저'는 index.html만 새로 받고 js/app.js는 옛 파일을 계속 돌려줘서
- *  ⋯ → ☁️ 구글 드라이브 연동 같은 새 기능이 설치형 앱에서 동작하지 않았다.)
+ * kpm-v21 (v2.1): 단일 index.html 구조로 합쳤다.
+ *  - 사라진 styles.css·js/*·data/regions.json 을 프리캐시 목록에서 뺐다(없는 파일 요청으로 설치 실패 방지).
+ *  - 화면·코드는 네트워크 우선, 아이콘은 캐시 먼저.
  */
-const VERSION = "kpm-v6";
+const VERSION = "kpm-v21";
 const CACHE = `kpm-shell-${VERSION}`;
 const CACHE_PREFIX = "kpm-shell-"; // 이 앱의 캐시만 지운다(github.io 한 origin에 다른 앱 캐시도 있다)
 const NETWORK_TIMEOUT = 3000; // 이보다 느리면 캐시로 먼저 열고, 네트워크는 뒤에서 반영
@@ -14,13 +14,6 @@ const NETWORK_TIMEOUT = 3000; // 이보다 느리면 캐시로 먼저 열고, �
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./js/app.js",
-  "./js/map.js",
-  "./js/store.js",
-  "./js/cloud.js",
-  "./js/sample.js",
-  "./data/regions.json",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -62,7 +55,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      // 이전 버전 캐시(kpm-v1, kpm-v2 …)는 전부 버린다.
+      // 이전 버전 캐시(kpm-v1 … kpm-v6)는 전부 버린다.
       await Promise.all(
         keys
           .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
