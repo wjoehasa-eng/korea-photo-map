@@ -1237,8 +1237,9 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
 .trail-now { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--ink-soft); }
 .trail-now span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trail-now strong { font-size: 13px; color: var(--coral-deep); white-space: nowrap; }
+.trail-head .trail-km { margin-left: 6px; font-size: 12.5px; color: var(--coral-deep); white-space: nowrap; }
 .trail-bar { height: 6px; border-radius: 999px; background: #f1e7da; overflow: hidden; }
-.trail-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #ffb27a, #f2725d 70%, #6fc7c2); }
+.trail-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #ffb27a, #f2725d); }
 .trail-controls { display: flex; gap: 5px; }
 .trail-controls button { border: 1px solid #f0e2d2; background: #fff6e6; color: #7a5b45; border-radius: 10px; padding: 5px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; flex: none; }
 .trail-controls button.on { background: linear-gradient(135deg, #f2725d, #ffa27d); color: #fff; border-color: #fff; }
@@ -1267,7 +1268,8 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
 .bulk-note[hidden] { display: none; }
 
 @media (max-width: 900px) {
-  .trail-panel { left: 10px; right: 10px; bottom: 44px; width: auto; padding: 8px 10px; gap: 5px; }
+  .trail-panel { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 8px 10px; gap: 5px; }
+  .trail-now { display: none; }
   .trail-sum { display: none; }
   .bulk-thumbs { max-width: 76px; }
   .bulk-thumbs img { width: 32px; height: 32px; }
@@ -1381,12 +1383,11 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
       </div>
       <div class="trail-panel" id="trailPanel" hidden aria-label="발자취 동선 재생">
         <div class="trail-head">
-          <span>👣 발자취 동선</span>
+          <span>👣 발자취 동선 <strong class="trail-km" id="trailKm">0 km</strong></span>
           <button type="button" class="trail-x" id="trailClose" aria-label="발자취 닫기">×</button>
         </div>
         <div class="trail-now">
           <span id="trailStopName">어디쯤일까요…</span>
-          <strong id="trailKm">0 km</strong>
         </div>
         <div class="trail-bar"><i id="trailBarFill"></i></div>
         <div class="trail-controls">
