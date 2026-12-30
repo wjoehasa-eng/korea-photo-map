@@ -522,6 +522,44 @@ def run_standalone_all(browser, html_path, years, latest, errors):
         srv.shutdown()
 
 
+# ── 시트 미연결 기기: 빈 상태 → JSON 불러오기 → 이 기기 백업(localStorage) ──
+def run_local_import(browser, url, data, errors):
+    years = sorted(set([str(t["start"])[:4] for t in data["trips"]]) | set(str(y["year"]) for y in data["years"]))
+    latest = years[-1]
+    import tempfile
+    tmp = os.path.join(SHOT_DIR, "v30-import-test.json")
+    payload = {"app": "korea-photo-map-recap", "version": 1, "exportedAt": "2026-12-30T00:00:00.000Z",
+               "places": data["places"], "trips": data["trips"], "years": data["years"]}
+    json.dump(payload, open(tmp, "w", encoding="utf-8"), ensure_ascii=False)
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    collect_errors(page, errors, "J")
+    page.goto(url, wait_until="load")
+    page.wait_for_selector("#map .region", timeout=20000)
+    page.wait_for_timeout(500)
+    page.click('#viewTabs button[data-view="recap"]')
+    page.wait_for_selector("#rcEmptyImport", timeout=15000)
+    check("[J] 미연결 기기: 빈 상태 안내", page.is_visible("#rcEmptyReload") and "시트에 연결돼 있지 않아요" in page.inner_text("#recapView"))
+    page.screenshot(path=os.path.join(SHOT_DIR, "v30-unlinked-empty.png"))
+    page.set_input_files("#rcImportInput", tmp)
+    page.wait_for_selector("#recapView .rc-toolbar", timeout=15000)
+    page.wait_for_timeout(700)
+    ybtns = page.eval_on_selector_all("[data-rc=yearSeg] button", "els => els.map(e => e.dataset.year)")
+    check("[J] JSON 불러오기 → 연도 칩", ybtns == list(reversed(years)) + ["all"], ybtns)
+    check("[J] JSON 불러오기 → 출처 이 기기", "이 기기" in page.inner_text("#rcSourcePill"), page.inner_text("#rcSourcePill"))
+    lt = expected_year_trips(data, latest)
+    check("[J] JSON 불러오기 → 칩 값", page.inner_text("[data-rc=chip]").startswith(f"{len(lt)}회"), page.inner_text("[data-rc=chip]"))
+    # 새로고침 후에도 localStorage 백업으로 유지
+    page.reload(wait_until="load")
+    page.wait_for_selector("#map .region", timeout=20000)
+    page.wait_for_timeout(400)
+    page.click('#viewTabs button[data-view="recap"]')
+    page.wait_for_selector("#recapView .rc-toolbar", timeout=15000)
+    page.wait_for_timeout(500)
+    check("[J] 새로고침 후 localStorage 백업 유지", page.eval_on_selector_all(".rc-bar-row", "e=>e.length") == len(years))
+    ctx.close()
+
+
 # ── 옛 Code.gs(리캡 API 없음) + 빈 상태 ──────────────────────────
 def run_old_script(browser, url, data, errors):
     mock = MockExec(data, old_script=True)
@@ -659,6 +697,7 @@ def main():
             p1, p2, years, latest = run_desktop(browser, url, data, errors)
             run_standalone(browser, p1, years, latest, errors)
             run_standalone_all(browser, p2, years, latest, errors)
+            run_local_import(browser, url, data, errors)
             run_old_script(browser, url, data, errors)
             run_mobile(browser, url, data, errors)
             browser.close()
