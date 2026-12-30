@@ -80,8 +80,7 @@ icons/                앱 아이콘 PNG 192 · 512 · maskable 512
 apps-script/          구글 드라이브 연동 + 리캡 백엔드 Apps Script(선택, ID는 자리표시자)
 tools/make_icons.py   앱 아이콘 PNG 생성(Pillow)
 tools/verify_v21.py   Playwright 검증 v2.1 (지도·사진 일괄 분류·태그 회귀, 발자취 제거 확인)
-tools/verify_v30.py   Playwright 검증 v3.0 (리캡·배속·반복/1회·공유·모바일)
-tools/verify_v31.py   Playwright 검증 v3.1 (발자취 삭제·동선 전용 HTML 공유·공유 범위 3모드)
+tools/verify_v31.py   Playwright 검증 v3.1 (발자취 삭제·리캡·동선 전용 HTML 공유·공유 범위 3모드·모바일)
 ```
 
 ## 리캡 데이터 구조 (비공개 시트 탭)
