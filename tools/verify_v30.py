@@ -256,7 +256,12 @@ def run_desktop(browser, url, data, errors):
         page.wait_for_timeout(300)
         check("[D] 0회인 해: 칩 0회·0km 안전", page.inner_text("[data-rc=chip]").startswith("0회"), page.inner_text("[data-rc=chip]"))
         check("[D] 0회인 해: 제목", page.inner_text("[data-rc=title]") == f"{ey} Recap")
-        check("[D] 0회인 해: 하이라이트에 안내", "여행 기록이 없어요" in page.inner_text(".rc-dash"))
+        ey_photos = next((int(y["photos"]) for y in data["years"] if str(y["year"]) == ey), 0)
+        tick = page.inner_text("[data-rc=tkDate]") + " " + page.inner_text("[data-rc=tkRoute]")
+        check("[D] 0회인 해: 위치 기록 없음 안내", "위치 기록이 없는 해예요" in tick and f"사진 {ey_photos:,}장" in tick, tick)
+        check("[D] 0회인 해: 하이라이트에 안내", "위치 기록이 없는 해예요" in page.inner_text(".rc-dash"))
+        check("[D] 0회인 해: 재생 버튼 비활성", page.eval_on_selector("[data-rc=play]", "e=>e.disabled"))
+        page.screenshot(path=os.path.join(SHOT_DIR, "v30-desktop-recap-empty-year.png"))
         page.click(f'[data-rc=yearSeg] button[data-year="{latest}"]')
         page.wait_for_timeout(200)
 

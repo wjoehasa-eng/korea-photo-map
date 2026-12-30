@@ -1316,6 +1316,7 @@ body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 
 .rc-btn{ border:1px solid rgba(140,180,255,.22); background:rgba(255,255,255,.05); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; color:#e9f1ff; }
 .rc-btn.rc-primary{ background:linear-gradient(180deg,#2f74f5,#1b4fc0); border-color:transparent; color:#fff; min-width:100px; box-shadow:0 6px 18px rgba(35,95,220,.35); }
 .rc-btn:active{ transform:scale(.98); }
+.rc-btn[disabled]{ opacity:.45; pointer-events:none; }
 .rc-seg{ display:inline-flex; align-items:center; background:rgba(255,255,255,.05); border:1px solid rgba(140,180,255,.16); border-radius:999px; padding:3px; gap:2px; max-width:100%; }
 .rc-seg button{ border:0; background:transparent; border-radius:999px; padding:6px 11px; font-size:12.5px; font-weight:700; color:#9db0cc; white-space:nowrap; flex:none; }
 .rc-seg button.on{ background:rgba(93,208,255,.18); color:#eef7ff; box-shadow:inset 0 0 0 1px rgba(93,208,255,.36); }
@@ -6582,6 +6583,13 @@ function recapBoot(root, payload, opts) {
     const s = statsFor(ST.year);
     chipEl.textContent = s.trips + "회 · " + nfmt(Math.round(s.km)) + " km";
     tkDate.textContent = "—"; tkRoute.textContent = (O.short || "출발") + " → …"; tkRoute.style.fontSize = "calc(var(--u)*31)";
+    if (ST.year !== "all" && !ST.list.length) {
+      // 위치 기록이 없는 해: 실측 그대로 안내만 보여 준다 (추측·보간 없음)
+      tkDate.textContent = "위치 기록이 없는 해예요";
+      tkRoute.textContent = "사진 " + nfmt((YR[ST.year] || {}).photos || 0) + "장";
+      tkRoute.style.fontSize = "calc(var(--u)*22)";
+    }
+    playBtn.disabled = !ST.list.length;
     progEl.style.width = "0%";
     qa("[data-rc=yearSeg] button").forEach((b) => { const on = b.dataset.year === ST.year; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     ST.playing = true; ST.t0 = nowMs();
@@ -6744,7 +6752,7 @@ function recapBoot(root, payload, opts) {
       const col = YCOL[yi % YCOL.length];
       const tops = p.s.ts.slice().sort((a, b) => (+b.km || 0) - (+a.km || 0)).slice(0, 5);
       html += '<div class="rc-hl-card"><div class="rc-hl-yr" style="color:' + col + '">' + esc(p.y) + ' <span style="font-size:11px;color:#8ea6c8;font-family:inherit;font-style:normal">' + p.s.trips + '회 · ' + nfmt(Math.round(p.s.km)) + ' km</span></div><ul>';
-      if (!tops.length) html += '<li class="rc-hl-none">이 해에는 여행 기록이 없어요</li>';
+      if (!tops.length) html += '<li class="rc-hl-none">위치 기록이 없는 해예요 · 사진 ' + nfmt(((YR[p.y] || {}).photos) || 0) + '장</li>';
       tops.forEach((t, ti) => {
         const c = REGC[t.r] || "#5fd0ff";
         html += '<li><i style="background:' + c + ';box-shadow:0 0 8px ' + c + '"></i>' +
