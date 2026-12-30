@@ -69,7 +69,7 @@ window.__LG_CFG = { keys: ['kpm.hasData'], msg: '시트에서 불러오는 중�
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
 <style>
-/* 여행 사진 지도 v3.0 — 아기자기한 파스텔 여행 앨범 톤 + ✨ 여행 리캡 */
+/* 여행 사진 지도 v3.1 — 아기자기한 파스텔 여행 앨범 톤 + ✨ 여행 리캡 */
 :root {
   --sea-1: #dff1f7;
   --sea-2: #e7f6f0;
@@ -1221,37 +1221,6 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
   .site-foot { font-size: 9.5px; }
 }
 
-/* ── 👣 발자취 동선 재생 ── */
-.trail-panel {
-  position: absolute; left: 16px; bottom: 62px; z-index: 8;
-  width: 250px; padding: 11px 12px 12px;
-  display: flex; flex-direction: column; gap: 7px;
-  background: rgba(255, 253, 249, .95);
-  border: 1.5px solid #fff; border-radius: 18px;
-  box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(10px);
-}
-.trail-panel[hidden] { display: none; }
-.trail-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: var(--ink); }
-.trail-x { border: 0; background: #f4ece1; color: #8a7d6e; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 13px; line-height: 1; }
-.trail-now { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--ink-soft); }
-.trail-now span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.trail-now strong { font-size: 13px; color: var(--coral-deep); white-space: nowrap; }
-.trail-head .trail-km { margin-left: 8px; padding-left: 9px; border-left: 1px solid #efe3d3; font-size: 12.5px; color: var(--coral-deep); white-space: nowrap; }
-.trail-bar { height: 6px; border-radius: 999px; background: #f1e7da; overflow: hidden; }
-.trail-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #ffb27a, #f2725d); }
-.trail-controls { display: flex; gap: 5px; }
-.trail-controls button { border: 1px solid #f0e2d2; background: #fff6e6; color: #7a5b45; border-radius: 10px; padding: 5px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; flex: none; }
-.trail-controls button.on { background: linear-gradient(135deg, #f2725d, #ffa27d); color: #fff; border-color: #fff; }
-.trail-sum { font-size: 10.5px; color: #a2937f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.trail-open .map-legend { opacity: 0; pointer-events: none; }
-.map-legend { transition: opacity .2s ease; }
-.trail-stop text { font-family: var(--font-title); font-weight: 700; fill: #f2725d; }
-.trail-stop.done text { fill: #fff; }
-.trail-stop circle { fill: #fffdf9; stroke: #f2725d; }
-.trail-stop.done circle { fill: #f2725d; stroke: #fff; }
-.trail-head-mark { opacity: .95; }
-
 /* ── 📸 사진 일괄 분류 ── */
 .bulk-list { display: flex; flex-direction: column; gap: 9px; max-height: 50vh; overflow: auto; padding-right: 2px; }
 .bulk-group { display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: start; padding: 9px 10px; border: 1px solid #f2e8da; border-radius: 14px; background: #fffdf9; }
@@ -1268,9 +1237,6 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
 .bulk-note[hidden] { display: none; }
 
 @media (max-width: 900px) {
-  .trail-panel { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 8px 10px; gap: 5px; }
-  .trail-now { display: none; }
-  .trail-sum { display: none; }
   .bulk-thumbs { max-width: 76px; }
   .bulk-thumbs img { width: 32px; height: 32px; }
 }
@@ -1308,8 +1274,12 @@ body.rc-standalone{ min-height:100vh;
     radial-gradient(900px 640px at 88% 108%, rgba(93,66,196,.20), transparent 62%),
     radial-gradient(800px 600px at 4% 100%, rgba(20,118,146,.16), transparent 62%),
     #040a15; }
-body.rc-standalone .rc-root{ border-radius:0; min-height:100vh; box-shadow:none; padding:12px 12px 36px; max-width:1080px; margin:0 auto; }
-body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 16); }
+/* 공유 HTML = 다크 지도 동선 애니메이션 + 최소 컨트롤만, 화면 가운데에 */
+body.rc-standalone .rc-root{ border-radius:0; box-sizing:border-box; min-height:100vh; box-shadow:none; padding:16px 12px 20px; max-width:none; margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+body.rc-standalone .rc-toolbar{ max-width:520px; }
+body.rc-standalone .rc-mapwrap{ width:100%; max-width:560px; }
+body.rc-standalone .rc-legend{ max-width:520px; }
+body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(72vh * 9 / 16); }
 
 /* 도구 막대 */
 .rc-toolbar{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; padding:2px 0 10px; }
@@ -1466,6 +1436,22 @@ body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 
 .rc-share-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .rc-share-note{ margin-top:10px; font-size:11.5px; line-height:1.6; color:#7e94b6; }
 .rc-share-note b{ color:#a9c0e0; }
+/* 공유 범위 고르기: 전체 기간 · 연도 선택 드롭다운 · 기간 설정 */
+.rc-share-range{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+.rc-scope-btn{ border:1px solid rgba(140,180,255,.22); background:rgba(255,255,255,.05); border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:700; color:#cfe0f8; }
+.rc-scope-btn.on{ background:rgba(93,208,255,.18); color:#eef7ff; box-shadow:inset 0 0 0 1px rgba(93,208,255,.36); }
+.rc-scope-year{ display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:#7f96b8; }
+.rc-scope-year.on{ color:#cfe0f8; }
+.rc-scope-year.on select{ background:rgba(93,208,255,.18); box-shadow:inset 0 0 0 1px rgba(93,208,255,.36); color:#eef7ff; }
+.rc-scope-year select{ font:inherit; font-size:12.5px; font-weight:700; color:#e9f1ff; background:#0c1930; border:1px solid rgba(140,180,255,.28); border-radius:999px; padding:6px 10px; cursor:pointer; }
+.rc-scope-year select option{ background:#0c1930; color:#e9f1ff; }
+.rc-range-panel{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 10px; padding:10px 12px; margin:0 0 10px; border:1px solid rgba(140,180,255,.16); border-radius:16px; background:rgba(255,255,255,.04); }
+.rc-range-panel[hidden]{ display:none; }
+.rc-range-field{ display:flex; flex-direction:column; gap:4px; font-size:11px; font-weight:700; color:#7f96b8; }
+.rc-range-field input{ font:inherit; font-size:12.5px; font-weight:600; color:#e9f1ff; background:#0c1930; border:1px solid rgba(140,180,255,.28); border-radius:10px; padding:6px 8px; color-scheme:dark; }
+.rc-range-tilde{ color:#7f96b8; font-weight:700; padding-bottom:8px; }
+.rc-range-preview{ flex:1 1 100%; font-size:12px; font-weight:700; color:#bfe4ff; }
+.rc-range-preview.warn{ color:#ffd98a; }
 .rc-src-pill{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:#a9c0e0;
   padding:6px 10px; border-radius:999px; background:rgba(140,180,255,.10); border:1px solid rgba(140,180,255,.22); white-space:nowrap; }
 .rc-src-pill.ok{ color:#bff5dc; border-color:rgba(124,247,196,.36); background:rgba(124,247,196,.10); }
@@ -1549,9 +1535,6 @@ body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 
       <button class="btn mint" id="btnPoster" type="button" title="완성 지도를 고화질 포스터 이미지로 저장">
         <span aria-hidden="true">🖼️</span><span class="btn-label">포스터</span>
       </button>
-      <button class="btn soft" id="btnTrail" type="button" title="지난 여행 발자취를 동선으로 재생 (이동 거리 km)">
-        <span aria-hidden="true">👣</span><span class="btn-label">발자취</span>
-      </button>
       <div class="menu-wrap">
         <button class="btn icon" id="btnMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-label="더보기 메뉴">
           <span aria-hidden="true">⋯</span>
@@ -1611,22 +1594,6 @@ body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 
         <span class="lg-item"><span class="sw wish"></span>★ 가고 싶은 곳</span>
         <span class="lg-item"><span class="sw empty"></span>미방문</span>
       </div>
-      <div class="trail-panel" id="trailPanel" hidden aria-label="발자취 동선 재생">
-        <div class="trail-head">
-          <span>👣 발자취 동선 <strong class="trail-km" id="trailKm">0 km</strong></span>
-          <button type="button" class="trail-x" id="trailClose" aria-label="발자취 닫기">×</button>
-        </div>
-        <div class="trail-now">
-          <span id="trailStopName">어디쯤일까요…</span>
-        </div>
-        <div class="trail-bar"><i id="trailBarFill"></i></div>
-        <div class="trail-controls">
-          <button type="button" id="trailPlay" aria-pressed="false">▶ 재생</button>
-          <button type="button" id="trailSpeed" title="재생 속도 바꾸기">1×</button>
-          <button type="button" id="trailReset" title="처음부터 다시">↺ 처음</button>
-        </div>
-        <div class="trail-sum" id="trailSummary">기록을 남기면 동선이 그려져요</div>
-      </div>
       <div class="tooltip" id="tooltip" hidden></div>
     </section>
 
@@ -1657,7 +1624,7 @@ body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 
   <footer class="site-foot">
     <span>경계: 통계청(KOSTAT) 기반 · 미추홀구·군위군 대구 편입 반영</span>
     <span class="dot">·</span>
-    <span>로컬 저장(IndexedDB) · 드라이브 연동 · ZIP 백업 · EXIF 자동 매칭 · 👣 발자취 동선</span>
+    <span>로컬 저장(IndexedDB) · 드라이브 연동 · ZIP 백업 · EXIF 자동 매칭</span>
   </footer>
 </div>
 
@@ -1792,7 +1759,7 @@ body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 
           </label>
           <label class="field">
             <span>부제목 / 연도 문구</span>
-            <input type="text" id="posterSubInput" value="" maxlength="48" placeholder="예: 2026년 나의 발자취" />
+            <input type="text" id="posterSubInput" value="" maxlength="48" placeholder="예: 2026년 나의 여행" />
           </label>
           <div class="field">
             <span>테마</span>
@@ -1917,14 +1884,13 @@ body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 
 <div class="overlay" id="aboutOverlay" hidden>
   <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
     <header class="modal-head">
-      <h3 id="aboutTitle">이 앱은 (v3.0)</h3>
+      <h3 id="aboutTitle">이 앱은 (v3.1)</h3>
       <button class="btn icon ghost" id="aboutClose" type="button" aria-label="닫기">×</button>
     </header>
     <div class="modal-body about">
-      <p>대한민국 250개 시·군·구 지도에 여행 사진과 발자취를 채우는 로컬 퍼스트 여행 앨범 앱이에요.</p>
+      <p>대한민국 250개 시·군·구 지도에 여행 사진과 기록을 채우는 로컬 퍼스트 여행 앨범 앱이에요.</p>
       <ul>
         <li><b>📸 사진 바로 기록:</b> 사진의 EXIF 날짜와 GPS 좌표를 자동으로 읽어 지역까지 매칭해 드려요. 여러 지역 사진을 한꺼번에 골라도 <b>지역·날짜별 묶음</b>으로 미리 보여 주고 한 번에 저장해요.</li>
-        <li><b>👣 발자취 동선 재생:</b> 남긴 여행을 날짜순으로 이어 실제 이동 거리(km)와 함께 지도 위에 그리고, ▶ 재생·속도·처음부터로 되짚어 볼 수 있어요.</li>
         <li><b>🏷 태그 &amp; 필터:</b> 여행마다 태그를 달고 연도·태그·위시로 지도를 걸러 볼 수 있어요.</li>
         <li><b>🎯 지도 사진 위치 조절:</b> 좁거나 길쭉한 지역에서도 얼굴·풍경이 잘리지 않게 드래그와 확대로 조절할 수 있어요.</li>
         <li><b>💮 스탬프 &amp; ★ 위시리스트 &amp; 🎲 룰렛:</b> 사진 없는 방문도 스탬프로 채우고, 가고 싶은 곳을 찜하거나 룰렛으로 다음 여행지를 뽑아 보세요.</li>
@@ -3285,16 +3251,8 @@ function createMap(svg, data, opts = {}) {
   const gRegions = el("g", { id: "regions" });
   const gWish = el("g", { id: "wishlist-layer", "pointer-events": "none" });
   const gLabels = el("g", { id: "labels", "pointer-events": "none" });
-  const gTrail = el("g", { id: "trail-layer", "pointer-events": "none" });
-  world.append(gRegions, gWish, gLabels, gTrail);
+  world.append(gRegions, gWish, gLabels);
   svg.append(defs, world);
-
-  // 발자취 동선 그라디언트
-  const trailGrad = el("linearGradient", { id: "trailGrad", x1: "0", y1: "0", x2: "1", y2: "1" });
-  trailGrad.append(el("stop", { offset: "0", "stop-color": "#ffb27a" }));
-  trailGrad.append(el("stop", { offset: "0.55", "stop-color": "#f2725d" }));
-  trailGrad.append(el("stop", { offset: "1", "stop-color": "#6fc7c2" }));
-  defs.append(trailGrad);
 
   for (const [sido, [c1, c2]] of Object.entries(SIDO_STAMP_COLORS)) {
     const sp = el("pattern", {
@@ -3527,115 +3485,6 @@ function createMap(svg, data, opts = {}) {
     const fit = Math.min(rect.width / vbW, rect.height / vbH) || 1;
     const size = (13 / (fit * view.k)).toFixed(2);
     for (const st of gWish.children) st.style.fontSize = `${size}px`;
-    updateTrailSizes();
-  }
-
-  // ── 👣 발자취 동선 레이어 ─────────────────────────────
-  let trailStops = [];
-  let trailLine = null;
-  let trailUnder = null;
-  let trailHead = null;
-  let trailLen = 0;
-
-  function trailUnit() {
-    const rect = svg.getBoundingClientRect();
-    const fit = Math.min(rect.width / vbW, rect.height / vbH) || 1;
-    return 1 / (fit * Math.max(view.k, 0.2));
-  }
-
-  function updateTrailSizes() {
-    if (!trailStops.length) return;
-    const u = trailUnit();
-    const r = 10 * u;
-    const fs = 9.5 * u;
-    const sw = 1.6 * u;
-    for (const group of gTrail.querySelectorAll(".trail-stop")) {
-      const c = group.querySelector("circle");
-      if (c) { c.setAttribute("r", r.toFixed(3)); c.setAttribute("stroke-width", sw.toFixed(3)); }
-      const t = group.querySelector("text");
-      if (t) t.style.fontSize = `${fs.toFixed(3)}px`;
-    }
-    if (trailHead) {
-      trailHead.setAttribute("r", (4.6 * u).toFixed(3));
-      trailHead.setAttribute("stroke-width", (1.4 * u).toFixed(3));
-    }
-    if (trailLine) trailLine.setAttribute("stroke-width", (2.1 * u).toFixed(3));
-    if (trailUnder) trailUnder.setAttribute("stroke-width", (3.8 * u).toFixed(3));
-  }
-
-  function clearTrail() {
-    gTrail.innerHTML = "";
-    trailStops = [];
-    trailLine = null;
-    trailUnder = null;
-    trailHead = null;
-    trailLen = 0;
-  }
-
-  function showTrail(stops) {
-    clearTrail();
-    if (!stops || stops.length < 2) return null;
-    trailStops = stops.map((s) => ({ ...s }));
-    const d = "M" + trailStops.map((s) => `${Number(s.x).toFixed(1)} ${Number(s.y).toFixed(1)}`).join(" L ");
-    trailUnder = el("path", {
-      d, fill: "none", stroke: "#ffffff",
-      "stroke-linecap": "round", "stroke-linejoin": "round", opacity: "0.92",
-    });
-    trailLine = el("path", {
-      d, fill: "none", stroke: "url(#trailGrad)",
-      "stroke-linecap": "round", "stroke-linejoin": "round",
-    });
-    gTrail.append(trailUnder, trailLine);
-
-    trailStops.forEach((s, i) => {
-      const group = el("g", { class: "trail-stop", "data-stop": String(i) });
-      group.append(el("circle", { cx: s.x, cy: s.y }));
-      const t = el("text", { x: s.x, y: s.y, "text-anchor": "middle", "dominant-baseline": "central" });
-      t.textContent = String(i + 1);
-      group.append(t);
-      gTrail.append(group);
-    });
-
-    trailHead = el("circle", {
-      cx: trailStops[0].x, cy: trailStops[0].y,
-      fill: "#f2725d", stroke: "#ffffff", opacity: "0", class: "trail-head-mark",
-    });
-    gTrail.append(trailHead);
-
-    trailLen = trailLine.getTotalLength ? trailLine.getTotalLength() : 0;
-    trailLine.style.strokeDasharray = String(trailLen);
-    trailLine.style.strokeDashoffset = String(trailLen);
-    trailUnder.style.strokeDasharray = String(trailLen);
-    trailUnder.style.strokeDashoffset = String(trailLen);
-    updateTrailSizes();
-    return { count: trailStops.length, totalKm: trailStops[trailStops.length - 1].cumKm || 0 };
-  }
-
-  /** p: 지도 선을 그리는 비율(0~1), kmFrac: 누적 거리 기준 비율(0~1) */
-  function setTrailProgress(p = 0, kmFrac = p) {
-    if (!trailLine) return;
-    const q = Math.max(0, Math.min(1, Number(p) || 0));
-    const kq = Math.max(0, Math.min(1, Number(kmFrac == null ? q : kmFrac) || 0));
-    const off = trailLen * (1 - q);
-    trailLine.style.strokeDashoffset = String(off);
-    if (trailUnder) trailUnder.style.strokeDashoffset = String(off);
-    if (trailHead) {
-      let tip = null;
-      try { tip = trailLen ? trailLine.getPointAtLength(trailLen * q) : null; } catch { tip = null; }
-      trailHead.setAttribute("cx", String(tip ? tip.x : trailStops[0].x));
-      trailHead.setAttribute("cy", String(tip ? tip.y : trailStops[0].y));
-      trailHead.setAttribute("opacity", q > 0.001 && q < 0.999 ? "1" : "0");
-    }
-    const total = trailStops[trailStops.length - 1]?.cumKm || 0;
-    let active = 0;
-    trailStops.forEach((s, i) => {
-      const start = total > 0 ? (s.cumKm - (s.kmFromPrev || 0)) / total : i / Math.max(1, trailStops.length - 1);
-      if (kq >= start - 1e-6) active = i;
-    });
-    gTrail.querySelectorAll(".trail-stop").forEach((group, i) => {
-      group.classList.toggle("done", i <= active);
-      group.classList.toggle("active", i === active);
-    });
   }
 
   function setWishlistSet(codes) {
@@ -3878,7 +3727,6 @@ function createMap(svg, data, opts = {}) {
     setPhoto, setStamp, clearPhoto, setVisitedSet, setWishlistSet,
     setSelected, setDim, highlightRoulette,
     focusRegion, focusSido, setSideInset, reset, zoomAt,
-    showTrail, setTrailProgress, clearTrail,
     zoomStep(factor) {
       const rect = svg.getBoundingClientRect();
       zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, factor);
@@ -4043,9 +3891,6 @@ const state = {
   busy: false,
   syncing: false,
   lastPickAt: 0,
-  trailStops: [],
-  trailTotalKm: 0,
-  trailRatio: 0,
   bulkGroups: [],
 };
 
@@ -4372,7 +4217,6 @@ async function refreshAll() {
   if (state.view === "timeline") await renderTimeline();
   if (state.view === "stats") renderStats();
   updateSearchResults($("searchInput").value);
-  refreshTrailIfOpen();
 }
 
 function applyMapDim() {
@@ -4498,7 +4342,7 @@ async function renderTimeline() {
   const trips = state.filteredTrips.slice().reverse();
   if (!trips.length) {
     wrap.innerHTML = `
-      <div class="subview-head"><div><h2>📅 여행 타임라인</h2><p>시간 순서대로 나의 여행 발자취를 돌아봐요</p></div></div>
+      <div class="subview-head"><div><h2>📅 여행 타임라인</h2><p>시간 순서대로 나의 여행을 돌아봐요</p></div></div>
       <div class="empty-state" style="padding:56px 20px">
         <span class="empty-emoji">🧳</span>
         <p>조건에 맞는 여행 기록이 아직 없어요.<br>지도에서 지역을 누르거나 <b>📸 사진 바로 기록</b>으로 첫 추억을 남겨 보세요!</p>
@@ -5458,7 +5302,7 @@ async function openPosterModal() {
   const yr = state.filterYear ? `${state.filterYear}년` : `${new Date().getFullYear()}년`;
   const tagTxt = state.filterTag ? ` · #${state.filterTag}` : "";
   if (!$("posterSubInput").value) {
-    $("posterSubInput").value = `${yr} 나의 발자취${tagTxt}`;
+    $("posterSubInput").value = `${yr} 나의 여행${tagTxt}`;
   }
   $("posterOverlay").hidden = false;
   layerOpen("poster");
@@ -5845,173 +5689,6 @@ async function seedSamples() {
   toast("예시로 20곳을 채웠어요 · 지우려면 ⋯ 메뉴");
 }
 
-// ── 👣 발자취 동선 재생 ────────
-const TRAIL_MS = 15000;
-let trailRaf = 0;
-let trailSpeed = 1;
-let trailPlaying = false;
-
-function fmtKm(v) {
-  return Math.round(Number(v) || 0).toLocaleString("ko-KR");
-}
-
-/** 여행 기록을 날짜 오름차순으로 이어 경유지(stop) 목록을 만든다. 같은 지역이 연속되면 한 번만 센다. */
-function buildTrailStops() {
-  const src = (state.filteredTrips || [])
-    .slice()
-    .sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.createdAt || 0) - (b.createdAt || 0));
-  const stops = [];
-  for (const t of src) {
-    const r = state.map?.regionByCode.get(t.regionCode);
-    if (!r) continue;
-    const prev = stops[stops.length - 1];
-    if (prev && prev.code === t.regionCode) {
-      prev.visits++;
-      prev.lastDate = t.date || prev.lastDate;
-      continue;
-    }
-    const ll = svgToLatLon(r.cx, r.cy);
-    stops.push({
-      code: t.regionCode,
-      name: r.name,
-      sido: r.sido,
-      x: r.cx,
-      y: r.cy,
-      lat: ll.lat,
-      lon: ll.lon,
-      date: t.date || "",
-      visits: 1,
-      kmFromPrev: 0,
-      cumKm: 0,
-    });
-  }
-  let total = 0;
-  for (let i = 0; i < stops.length; i++) {
-    stops[i].kmFromPrev = i === 0 ? 0 : haversineKm(stops[i - 1], stops[i]);
-    total += stops[i].kmFromPrev;
-    stops[i].cumKm = total;
-  }
-  return { stops, totalKm: total, trips: src.length };
-}
-
-function setTrailUI(ratio) {
-  const total = state.trailTotalKm || 0;
-  const r = Math.max(0, Math.min(1, Number(ratio) || 0));
-  state.trailRatio = r;
-  state.map.setTrailProgress(r, r);
-  $("trailBarFill").style.width = `${(r * 100).toFixed(1)}%`;
-  $("trailKm").textContent = `${fmtKm(total * r)} km`;
-  const stops = state.trailStops;
-  let cur = stops[0];
-  for (const s of stops) {
-    const at = total > 0 ? s.cumKm / total : 0;
-    if (r >= at - 1e-9) cur = s;
-    else break;
-  }
-  $("trailStopName").textContent = cur ? `${cur.name}${cur.date ? " · " + fmtDate(cur.date) : ""}` : "—";
-}
-
-function updateTrailPlayBtn() {
-  const b = $("trailPlay");
-  b.textContent = trailPlaying ? "⏸ 일시정지" : state.trailRatio >= 0.999 ? "▶ 다시" : "▶ 재생";
-  b.classList.toggle("on", trailPlaying);
-  b.setAttribute("aria-pressed", String(trailPlaying));
-}
-
-function playTrail() {
-  if (!state.trailStops.length) return;
-  if (state.trailRatio >= 0.999) state.trailRatio = 0;
-  trailPlaying = true;
-  updateTrailPlayBtn();
-  let last = performance.now();
-  cancelAnimationFrame(trailRaf);
-  const step = (now) => {
-    if (!trailPlaying) return;
-    const dt = Math.min(150, Math.max(0, now - last));
-    last = now;
-    const next = Math.min(1, state.trailRatio + (dt * trailSpeed) / TRAIL_MS);
-    setTrailUI(next);
-    if (next >= 1) {
-      trailPlaying = false;
-      updateTrailPlayBtn();
-      toast(`발자취 ${fmtKm(state.trailTotalKm)} km를 다 돌아봤어요 👣`, 2600);
-      return;
-    }
-    trailRaf = requestAnimationFrame(step);
-  };
-  trailRaf = requestAnimationFrame(step);
-}
-
-function pauseTrail() {
-  trailPlaying = false;
-  cancelAnimationFrame(trailRaf);
-  updateTrailPlayBtn();
-}
-
-function resetTrail(play = true) {
-  pauseTrail();
-  setTrailUI(0);
-  updateTrailPlayBtn();
-  if (play) playTrail();
-}
-
-async function openTrailReplay() {
-  const { stops, totalKm, trips } = buildTrailStops();
-  if (stops.length < 2) {
-    toast("발자취를 그리려면 2곳 이상의 여행 기록이 필요해요. ⋯ → 예시 채우기로 미리 볼 수 있어요 👣", 3600);
-    return;
-  }
-  if (state.view !== "map") await switchView("map");
-  if (state.selected) closePanel();
-  state.trailStops = stops;
-  state.trailTotalKm = totalKm;
-  state.map.reset();
-  state.map.showTrail(stops);
-  $("trailPanel").hidden = false;
-  $("mapWrap").classList.add("trail-open");
-  $("trailSummary").textContent = `${stops.length}곳 · 총 ${fmtKm(totalKm)} km · 기록 ${trips}건`;
-  trailSpeed = 1;
-  $("trailSpeed").textContent = "1×";
-  resetTrail(true);
-}
-
-function closeTrail() {
-  pauseTrail();
-  $("trailPanel").hidden = true;
-  $("mapWrap").classList.remove("trail-open");
-  state.trailStops = [];
-  state.trailTotalKm = 0;
-  state.trailRatio = 0;
-  state.map.clearTrail();
-}
-
-/** 기록·필터가 바뀌었을 때 열려 있는 발자취를 새 데이터로 다시 준비한다. */
-function refreshTrailIfOpen() {
-  if ($("trailPanel").hidden) return;
-  const { stops, totalKm, trips } = buildTrailStops();
-  if (stops.length < 2) {
-    closeTrail();
-    return;
-  }
-  state.trailStops = stops;
-  state.trailTotalKm = totalKm;
-  state.map.showTrail(stops);
-  $("trailSummary").textContent = `${stops.length}곳 · 총 ${fmtKm(totalKm)} km · 기록 ${trips}건`;
-  resetTrail(false);
-}
-
-function bindTrail() {
-  $("btnTrail").addEventListener("click", openTrailReplay);
-  $("trailClose").addEventListener("click", closeTrail);
-  $("trailPlay").addEventListener("click", () => (trailPlaying ? pauseTrail() : playTrail()));
-  $("trailSpeed").addEventListener("click", () => {
-    trailSpeed = trailSpeed === 1 ? 2 : trailSpeed === 2 ? 4 : 1;
-    $("trailSpeed").textContent = `${trailSpeed}×`;
-    $("trailSpeed").title = `${trailSpeed}배속`;
-  });
-  $("trailReset").addEventListener("click", () => resetTrail(true));
-}
-
 function bindBulk() {
   $("bulkClose").addEventListener("click", () => closeBulkModal());
   $("bulkCancel").addEventListener("click", () => closeBulkModal());
@@ -6307,6 +5984,7 @@ function recapPlaceFromRegion(region) {
 /* ── 리캡 재생 엔진(자기완결) — 앱 화면과 공유용 단일 HTML 에서 똑같이 쓴다 ── */
 function recapBoot(root, payload, opts) {
   opts = opts || {};
+  const SHARE = !!opts.standalone; // 공유용 단일 HTML: 동선 애니메이션 + 최소 컨트롤만
   const NS = "http://www.w3.org/2000/svg";
   const REGC = { "수도권": "#5fd0ff", "강원": "#7cf7c4", "충청·전라": "#b79cff", "경상": "#ffb266", "제주": "#ff7ab6" };
   const REGS = ["수도권", "강원", "충청·전라", "경상", "제주"];
@@ -6396,7 +6074,7 @@ function recapBoot(root, payload, opts) {
         '<button type="button" data-loop="1" class="on" aria-pressed="true" title="재생이 끝나면 처음부터 다시 재생">🔁 반복</button>' +
         '<button type="button" data-loop="0" aria-pressed="false" title="재생이 끝나면 마지막 화면에서 멈춤">⏹ 1회</button>' +
       '</div>' +
-      '<div class="rc-seg rc-yearseg" data-rc="yearSeg" role="group" aria-label="연도 선택"></div>' +
+      (SHARE ? "" : '<div class="rc-seg rc-yearseg" data-rc="yearSeg" role="group" aria-label="연도 선택"></div>') +
     '</div>' +
     '<div class="rc-mapwrap">' +
       '<div class="rc-stage" data-rc="stage">' +
@@ -6411,7 +6089,7 @@ function recapBoot(root, payload, opts) {
           '<div class="rc-stage-head"><h2 data-rc="title">Recap</h2><p>우리가족 여행기록</p></div>' +
           '<div class="rc-stage-chip" data-rc="chip">—</div>' +
           '<div class="rc-ticker"><div class="rc-tk-date" data-rc="tkDate">—</div><div class="rc-tk-route" data-rc="tkRoute">—</div></div>' +
-          '<button type="button" class="rc-sound" data-rc="sound" aria-label="소리 켜기/끄기">🔇 <span>소리 OFF</span></button>' +
+          (SHARE ? "" : '<button type="button" class="rc-sound" data-rc="sound" aria-label="소리 켜기/끄기">🔇 <span>소리 OFF</span></button>') +
           '<div class="rc-prog"><i data-rc="prog"></i></div>' +
         '</div>' +
       '</div>' +
@@ -6424,7 +6102,7 @@ function recapBoot(root, payload, opts) {
       '<span><i style="background:#ff7ab6;box-shadow:0 0 8px #ff7ab6"></i>제주</span>' +
       '<span><i style="background:#e9c27a;box-shadow:0 0 8px #e9c27a"></i>출발 거점' + (O.short ? " · " + esc(O.short) : "") + '</span>' +
     '</div>' +
-    '<div class="rc-dash" data-rc="dash"></div>';
+    (SHARE ? "" : '<div class="rc-dash" data-rc="dash"></div>');
 
   const stage = q("[data-rc=stage]"), frame = q("[data-rc=frame]");
   const L = { arc: q("[data-rc=arc]"), dot: q("[data-rc=dot]"), label: q("[data-rc=label]"), head: q("[data-rc=head]"), origin: q("[data-rc=origin]"), land: q("[data-rc=land]") };
@@ -6499,7 +6177,7 @@ function recapBoot(root, payload, opts) {
   function updateTicker(t) {
     const first = PL[t.p[0]] || { prov: "", short: t.p[0] || "" };
     const head = (first.prov === first.short) ? first.short : (first.prov + " " + first.short);
-    tkDate.textContent = fmtRange(t) + " · " + head + (t.p.length > 1 ? "·" + t.p.slice(1).map(placeShort).join("·") : "");
+    tkDate.textContent = (t.dl != null ? t.dl : fmtRange(t)) + " · " + head + (t.p.length > 1 ? "·" + t.p.slice(1).map(placeShort).join("·") : "");
     const rt = (O.short ? O.short + " → " : "") + t.p.map(placeShort).join(" → ");
     tkRoute.textContent = rt;
     const len = rt.length;
@@ -6572,6 +6250,29 @@ function recapBoot(root, payload, opts) {
     updatePlayBtn();
   }
   function setYear(y) {
+    if (SHARE) {
+      // 공유용 HTML: 범위는 내보낼 때 이미 정해졌다(scope). 한 해/기간/전체 모두 같은 화면.
+      ST.year = "all";
+      ST.list = TR;
+      ST.dur = 400; ST.hold = 250;
+      clearMap(); ST.idx = 0; ST.cur = null; ST.curDone = false; ST.finished = false;
+      const sc = payload.scope || {};
+      const titleTxt = sc.title || "Recap";
+      titleEl.textContent = titleTxt;
+      const tlen = titleTxt.length;
+      titleEl.style.fontSize = "calc(var(--u)*" + (tlen > 30 ? 19 : tlen > 24 ? 24 : tlen > 17 ? 30 : 42) + "px)";
+      const scKm = sc.km != null ? +sc.km : TR.reduce((a, t) => a + (+t.km || 0), 0);
+      chipEl.textContent = (sc.trips != null ? sc.trips : TR.length) + "회 · " + nfmt(Math.round(scKm)) + " km";
+      tkDate.textContent = "—"; tkRoute.textContent = (O.short || "출발") + " → …"; tkRoute.style.fontSize = "calc(var(--u)*31)";
+      playBtn.disabled = !ST.list.length;
+      progEl.style.width = "0%";
+      ST.playing = true; ST.t0 = nowMs();
+      if (ST.list.length) beginEvent(0, ST.t0);
+      else ST.playing = false;
+      updatePlayBtn();
+      schedule();
+      return;
+    }
     ST.year = String(y);
     ST.list = TR.filter((t) => ST.year === "all" || String(t.s).slice(0, 4) === ST.year);
     ST.dur = ST.year === "all" ? 400 : 820; ST.hold = ST.year === "all" ? 250 : 520;
@@ -6658,12 +6359,14 @@ function recapBoot(root, payload, opts) {
   qa("[data-rc=loopSeg] button").forEach((b) => b.addEventListener("click", () => setLoop(b.dataset.loop === "1")));
 
   const yearSeg = q("[data-rc=yearSeg]");
-  yearSeg.innerHTML = yearKeys.slice().reverse().map((y) => '<button type="button" data-year="' + esc(y) + '" aria-pressed="false">' + esc(y) + '</button>').join("") +
-    '<button type="button" data-year="all" aria-pressed="false">' + (yearKeys.length > 1 ? "전체 (" + esc(yearKeys[0]) + "–" + esc(yearKeys[yearKeys.length - 1]) + ")" : "전체") + '</button>';
-  qa("[data-rc=yearSeg] button").forEach((b) => b.addEventListener("click", () => setYear(b.dataset.year)));
+  if (yearSeg) {
+    yearSeg.innerHTML = yearKeys.slice().reverse().map((y) => '<button type="button" data-year="' + esc(y) + '" aria-pressed="false">' + esc(y) + '</button>').join("") +
+      '<button type="button" data-year="all" aria-pressed="false">' + (yearKeys.length > 1 ? "전체 (" + esc(yearKeys[0]) + "–" + esc(yearKeys[yearKeys.length - 1]) + ")" : "전체") + '</button>';
+    qa("[data-rc=yearSeg] button").forEach((b) => b.addEventListener("click", () => setYear(b.dataset.year)));
+  }
 
   const soundBtn = q("[data-rc=sound]");
-  soundBtn.addEventListener("click", () => {
+  if (soundBtn) soundBtn.addEventListener("click", () => {
     ST.sound = !ST.sound;
     soundBtn.classList.toggle("on", ST.sound);
     soundBtn.innerHTML = ST.sound ? "🔊 <span>소리 ON</span>" : "🔇 <span>소리 OFF</span>";
@@ -6832,7 +6535,7 @@ function recapBoot(root, payload, opts) {
   root.__rc = API;
 
   updateU();
-  renderDash();
+  if (!SHARE) renderDash();
   const initialYear = (opts && opts.year && (opts.year === "all" || yearKeys.indexOf(String(opts.year)) >= 0)) ? String(opts.year) : (yearKeys[yearKeys.length - 1] || "all");
   const activeNow = opts && opts.active === false ? false : true;
   ST.active = activeNow;
@@ -6844,7 +6547,7 @@ function recapBoot(root, payload, opts) {
 /* ── 앱 쪽: 시트·로컬 JSON 에서 리캡 데이터 불러오기 / 저장 / 공유 ── */
 const recapView = (() => {
   const LS_KEY = "kpm.recap.v1";
-  const RV = { loaded: false, source: "none", cloudMsg: "", origin: null, places: [], trips: [], years: [], player: null, shareScope: "year", busy: false };
+  const RV = { loaded: false, source: "none", cloudMsg: "", origin: null, places: [], trips: [], years: [], player: null, shareMode: "year", shareYear: "", shareStart: "", shareEnd: "", busy: false };
 
   function readLocal() {
     try {
@@ -7015,17 +6718,27 @@ const recapView = (() => {
     const mount = $("rcMount");
     const payload = buildPayload();
     RV.player = recapBoot(mount, payload, { active: false, year: prevYear });
+    ensureShareDefaults();
     // 앱 전용 카드(공유·데이터 관리) — 공유용 단일 HTML 에는 들어가지 않는다
     const ext = document.createElement("div");
     ext.className = "rc-ext";
     ext.innerHTML =
       '<div class="rc-card rc-share" id="rcShareCard">' +
         '<div class="rc-card-title">공유 <span>앱·계정 없는 사람에게도 · 읽기 전용으로</span></div>' +
+        '<div class="rc-share-range" id="rcShareRange" role="group" aria-label="공유 범위">' +
+          '<button type="button" class="rc-scope-btn" data-mode="all" id="rcScopeAll" aria-pressed="false">전체 기간</button>' +
+          '<label class="rc-scope-year" for="rcShareYear"><span>연도 선택</span>' +
+            '<select id="rcShareYear" aria-label="공유 연도 선택"></select>' +
+          "</label>" +
+          '<button type="button" class="rc-scope-btn" data-mode="range" id="rcScopeRange" aria-pressed="false" aria-controls="rcRangePanel">기간 설정</button>' +
+        "</div>" +
+        '<div class="rc-range-panel" id="rcRangePanel" hidden>' +
+          '<label class="rc-range-field"><span>시작일</span><input type="date" id="rcRangeStart" /></label>' +
+          '<span class="rc-range-tilde">~</span>' +
+          '<label class="rc-range-field"><span>종료일</span><input type="date" id="rcRangeEnd" /></label>' +
+          '<div class="rc-range-preview" id="rcRangePreview"></div>' +
+        "</div>" +
         '<div class="rc-share-row">' +
-          '<div class="rc-seg" id="rcShareScope" role="group" aria-label="공유 범위">' +
-            '<button type="button" data-scope="year" class="on" aria-pressed="true" id="rcScopeYear">선택한 연도</button>' +
-            '<button type="button" data-scope="all" aria-pressed="false">전체 기간</button>' +
-          "</div>" +
           '<button type="button" class="rc-btn rc-primary" id="rcShareHtml">📤 HTML 공유/저장</button>' +
           '<button type="button" class="rc-btn" id="rcShareImg">🖼️ 요약 이미지 저장/공유</button>' +
         "</div>" +
@@ -7053,15 +6766,8 @@ const recapView = (() => {
     const pillEl = $("recapView").querySelector(".rc-head-pill");
     if (pillEl) pillEl.innerHTML = srcPill();
     const p = RV.player; if (!p) return;
-    const y = p.getYear();
     const years = Array.from(new Set(RV.trips.map((t) => t.start.slice(0, 4)))).sort();
-    const yrLabel = y === "all" ? "전체 기간 (" + (years.length > 1 ? years[0] + "–" + years[years.length - 1] : years[0]) + ")" : y + "년";
-    const scYear = $("rcScopeYear");
-    if (scYear) scYear.textContent = y === "all" ? "전체 기간" : y + "년만";
-    qa("#rcShareScope button").forEach((b) => { const on = b.dataset.scope === RV.shareScope; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
-    const scopeTxt = RV.shareScope === "all" ? "전체 기간 (" + (years.length > 1 ? years[0] + "–" + years[years.length - 1] : years[0]) + ")" : (y === "all" ? "전체 기간" : y + "년");
-    const noteEl = $("rcShareNote");
-    if (noteEl) noteEl.innerHTML = "공유 범위: <b>" + escapeHtml(scopeTxt) + "</b> · 공유 파일에는 <b>시트 주소·토큰·계정 정보가 들어가지 않아요</b>. 받은 사람은 앱 설치 없이 열어 동선을 재생해 볼 수 있어요.";
+    renderShareControls();
     const st = $("rcDataStatus");
     if (st) st.textContent = (RV.source === "sheet" ? "☁️ 시트" : RV.source === "local" || RV.source === "local-fallback" ? "📦 이 기기 백업" : "📭 없음") + " · " + RV.trips.length + "회 · " + years.length + "개 연도";
     const note = $("rcDataNote");
@@ -7088,11 +6794,23 @@ const recapView = (() => {
   function qa(sel) { return Array.from(document.querySelectorAll(sel)); }
 
   function bindExt() {
-    // 연도 버튼을 누르면 공유 범위 표시도 갱신
-    const yearSeg = $("rcMount").querySelector("[data-rc=yearSeg]");
-    if (yearSeg) yearSeg.addEventListener("click", () => setTimeout(fillExt, 0));
+    // 공유 범위: 전체 기간 / 연도 선택 드롭다운 / 기간 설정(시작일~종료일)
+    const sel = $("rcShareYear");
+    if (sel) sel.addEventListener("change", () => { RV.shareMode = "year"; RV.shareYear = sel.value; fillExt(); });
+    const allBtn = $("rcScopeAll");
+    if (allBtn) allBtn.addEventListener("click", () => { RV.shareMode = "all"; fillExt(); });
+    const rangeBtn = $("rcScopeRange");
+    if (rangeBtn) rangeBtn.addEventListener("click", () => { RV.shareMode = "range"; fillExt(); });
+    const rs = $("rcRangeStart"), re = $("rcRangeEnd");
+    const onRangeInput = () => {
+      if (rs) RV.shareStart = rs.value;
+      if (re) RV.shareEnd = re.value;
+      RV.shareMode = "range";
+      fillExt();
+    };
+    if (rs) { rs.addEventListener("input", onRangeInput); rs.addEventListener("change", onRangeInput); }
+    if (re) { re.addEventListener("input", onRangeInput); re.addEventListener("change", onRangeInput); }
 
-    qa("#rcShareScope button").forEach((b) => b.addEventListener("click", () => { RV.shareScope = b.dataset.scope; fillExt(); }));
     $("rcShareHtml").addEventListener("click", onShareHtml);
     $("rcShareImg").addEventListener("click", onShareImg);
     $("rcReload").addEventListener("click", () => reloadFromCloud(false));
@@ -7359,40 +7077,132 @@ const recapView = (() => {
     if (RV.player && RV.player.getYear() !== y) { try { RV.player.setYear(y); fillExt(); } catch {} }
   }
 
-  // ── 공유: 단일 HTML ──
-  const SHARE_BASE_CSS = "html{background:#040a15}body{margin:0}";
-  function scopeForShare() {
-    const p = RV.player;
-    const curYear = p ? p.getYear() : "all";
-    if (RV.shareScope === "all" || curYear === "all") return "all";
-    return curYear;
+  // ── 공유: 범위(전체 기간 / 연도 선택 드롭다운 / 기간 설정) ──
+  function shareYearOptions() {
+    // 2020~2030 은 데이터가 없어도 항목으로 미리 만들고, 데이터에 더 이른/늦은 해가 있으면 함께 넣는다.
+    const ys = new Set();
+    RV.trips.forEach((t) => { const y = String(t.start || "").slice(0, 4); if (/^\d{4}$/.test(y)) ys.add(+y); });
+    RV.years.forEach((y) => { const v = String(y.year || ""); if (/^\d{4}$/.test(v)) ys.add(+v); });
+    let lo = 2020, hi = 2030;
+    ys.forEach((y) => { if (y < lo) lo = y; if (y > hi) hi = y; });
+    const out = [];
+    for (let y = lo; y <= hi; y++) out.push(String(y));
+    return out;
   }
-  function sharePayload() {
-    const y = scopeForShare();
-    const all = y === "all" ? RV.trips : RV.trips.filter((t) => t.start.slice(0, 4) === y);
+  function ensureShareDefaults() {
+    const opts = shareYearOptions();
+    if (!RV.shareYear || opts.indexOf(String(RV.shareYear)) < 0) {
+      const py = RV.player ? RV.player.getYear() : "all";
+      const tripYears = Array.from(new Set(RV.trips.map((t) => String(t.start).slice(0, 4)))).sort();
+      if (py && py !== "all") RV.shareYear = py;
+      else RV.shareYear = tripYears.length ? tripYears[tripYears.length - 1] : opts[opts.length - 1];
+    }
+    if (!RV.shareStart || !RV.shareEnd) {
+      const starts = RV.trips.map((t) => String(t.start || "")).filter(Boolean).sort();
+      const ends = RV.trips.map((t) => String(t.end || t.start || "")).filter(Boolean).sort();
+      if (starts.length) RV.shareStart = RV.shareStart || starts[0];
+      if (ends.length) RV.shareEnd = RV.shareEnd || ends[ends.length - 1];
+    }
+  }
+  function shareFilteredTrips() {
+    if (RV.shareMode === "all") return RV.trips.slice();
+    if (RV.shareMode === "year") return RV.trips.filter((t) => String(t.start).slice(0, 4) === String(RV.shareYear));
+    const a = RV.shareStart, b = RV.shareEnd;
+    if (!a || !b || a > b) return [];
+    // 선택 기간과 하루라도 겹치는 여행만
+    return RV.trips.filter((t) => String(t.start) <= b && String(t.end || t.start) >= a);
+  }
+  function shareScopeInfo() {
+    const mode = RV.shareMode;
+    const trips = shareFilteredTrips().slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    const km = Math.round(trips.reduce((a, t) => a + (+t.km || 0), 0) * 10) / 10;
+    const ys = Array.from(new Set(trips.map((t) => String(t.start).slice(0, 4)))).sort();
+    let label, title, fileLabel;
+    if (mode === "all") {
+      const allYs = Array.from(new Set(RV.trips.map((t) => String(t.start).slice(0, 4)))).sort();
+      label = "전체 기간";
+      title = allYs.length ? (allYs.length > 1 ? allYs[0] + "–" + allYs[allYs.length - 1] : allYs[0]) + " Recap" : "Recap";
+      fileLabel = allYs.length ? (allYs.length > 1 ? allYs[0] + "–" + allYs[allYs.length - 1] : allYs[0]) : "전체";
+    } else if (mode === "year") {
+      label = String(RV.shareYear) + "년";
+      title = String(RV.shareYear) + " Recap";
+      fileLabel = String(RV.shareYear);
+    } else {
+      const a = RV.shareStart || "", b = RV.shareEnd || "";
+      label = a + " ~ " + b;
+      title = label + " Recap";
+      fileLabel = a + "~" + b;
+    }
+    let emptyMsg = "";
+    if (!trips.length) {
+      if (mode === "year") emptyMsg = "해당 연도 기록이 아직 없어요";
+      else if (mode === "range") emptyMsg = (RV.shareStart && RV.shareEnd && RV.shareStart > RV.shareEnd) ? "시작일이 종료일보다 늦어요" : "해당 기간 기록이 아직 없어요";
+      else emptyMsg = "공유할 여행 기록이 아직 없어요";
+    }
+    return { mode, label, title, fileLabel, trips, km, years: ys, emptyMsg };
+  }
+  function fmtShareKm(km) { return Math.round(Number(km) || 0).toLocaleString("ko-KR"); }
+  function renderShareControls() {
+    const sel = $("rcShareYear");
+    if (sel) {
+      const opts = shareYearOptions();
+      sel.innerHTML = opts.map((y) => '<option value="' + y + '">' + y + "년</option>").join("");
+      if (opts.indexOf(String(RV.shareYear)) < 0 && opts.length) RV.shareYear = opts[opts.length - 1];
+      sel.value = String(RV.shareYear);
+    }
+    qa("#rcShareRange .rc-scope-btn").forEach((b) => {
+      const on = b.dataset.mode === RV.shareMode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const yearLabel = sel ? sel.closest(".rc-scope-year") : null;
+    if (yearLabel) yearLabel.classList.toggle("on", RV.shareMode === "year");
+    const rs = $("rcRangeStart"), re = $("rcRangeEnd"), panel = $("rcRangePanel");
+    if (rs) rs.value = RV.shareStart || "";
+    if (re) re.value = RV.shareEnd || "";
+    if (panel) panel.hidden = RV.shareMode !== "range";
+    const info = shareScopeInfo();
+    const pv = $("rcRangePreview");
+    if (pv) {
+      pv.classList.toggle("warn", !!info.emptyMsg);
+      pv.textContent = info.emptyMsg ? (info.emptyMsg + " · " + info.trips.length + "회 · " + fmtShareKm(info.km) + " km") : (info.trips.length + "회 · " + fmtShareKm(info.km) + " km");
+    }
+    const noteEl = $("rcShareNote");
+    if (noteEl) {
+      const countTxt = info.trips.length + "회 · " + fmtShareKm(info.km) + " km";
+      noteEl.innerHTML = "공유 범위: <b>" + escapeHtml(info.label) + "</b> · " +
+        (info.emptyMsg ? "<b>" + escapeHtml(info.emptyMsg) + "</b>" : countTxt) +
+        " · 공유 파일에는 <b>시트 주소·토큰·계정 정보가 들어가지 않아요</b>. 받은 사람은 앱 설치 없이 열어 동선만 재생해 볼 수 있어요.";
+    }
+  }
+
+  // ── 공유: 단일 HTML (지도 동선 애니메이션 전용) ──
+  const SHARE_BASE_CSS = "html,body{height:100%}html{background:#040a15}body{margin:0}";
+  function shareDateLabel(t) {
+    const a = new Date(String(t.start) + "T00:00:00"), b = new Date(String(t.end || t.start) + "T00:00:00");
+    if (t.days === 1 || t.start === t.end) return (a.getMonth() + 1) + "월 " + a.getDate() + "일";
+    if (a.getMonth() === b.getMonth()) return (a.getMonth() + 1) + "월 " + a.getDate() + "–" + b.getDate() + "일";
+    return (a.getMonth() + 1) + "월 " + a.getDate() + "일–" + (b.getMonth() + 1) + "월 " + b.getDate() + "일";
+  }
+  function sharePayload(info) {
+    const all = info.trips;
     const used = new Set(); all.forEach((t) => t.places.forEach((f) => used.add(f)));
     const places = {};
     for (const p of RV.places) {
       if (!used.has(p.full)) continue;
-      places[p.full] = { short: p.short, reg: p.region, prov: p.prov, x: p.x, y: p.y, lab: p.lab ? 1 : 0, dx: p.dx, dy: p.dy, an: p.an, days: p.days || 0 };
+      places[p.full] = { short: p.short, prov: p.prov, reg: p.region, x: p.x, y: p.y, lab: p.lab ? 1 : 0, dx: p.dx, dy: p.dy, an: p.an };
     }
-    const years = {};
-    for (const yr of RV.years) if (y === "all" || yr.year === y) years[yr.year] = { dwl: yr.dwl, span: yr.span, photos: yr.photos };
+    // 동선 애니메이션에 필요한 최소 필드만: 방문지 순서(p) · 권역색(r) · 날짜 라벨(dl).
+    // 메모·이동거리·사진 수 같은 상세 데이터는 공유 파일에 넣지 않는다.
+    const trips = all.map((t) => ({ p: t.places.slice(), r: t.region, dl: shareDateLabel(t) }));
     return {
+      v: 2,
       provs: RECAP_PROVS,
       origin: { short: RV.origin.short, x: RV.origin.x, y: RV.origin.y },
       places,
-      trips: all.map((t) => ({ s: t.start, e: t.end, d: t.days, r: t.region, p: t.places.slice(), km: t.km, sk: t.straightKm, ph: t.photos })),
-      years,
+      trips,
+      scope: { label: info.label, title: info.title, trips: all.length, km: info.km },
     };
-  }
-  function shareScopeLabel() {
-    const y = scopeForShare();
-    if (y === "all") {
-      const ys = Array.from(new Set(RV.trips.map((t) => t.start.slice(0, 4)))).sort();
-      return ys.length > 1 ? ys[0] + "–" + ys[ys.length - 1] : ys[0];
-    }
-    return y;
   }
   function buildShareHtml(payload, scopeLabel) {
     const css = (document.getElementById("recapStyle") || {}).textContent || "";
@@ -7421,12 +7231,13 @@ const recapView = (() => {
   }
   async function onShareHtml() {
     if (!hasData()) return;
-    const payload = sharePayload();
-    const label = shareScopeLabel();
-    const html = buildShareHtml(payload, label);
+    const info = shareScopeInfo();
+    if (!info.trips.length) { toast(info.emptyMsg); fillExt(); return; }
+    const payload = sharePayload(info);
+    const html = buildShareHtml(payload, info.fileLabel);
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const filename = "여행리캡-" + label + ".html";
-    const r = await shareFileOrDownload(blob, filename, "우리가족 여행 리캡 " + label);
+    const filename = "여행리캡-" + info.fileLabel + ".html";
+    const r = await shareFileOrDownload(blob, filename, "우리가족 여행 리캡 " + info.title);
     if (r === "shared") toast("리캡 HTML을 공유했어요 📤");
     else if (r === "downloaded") toast("리캡 HTML을 저장했어요 · 앱 없이 열려요 📤");
     else if (r === "canceled") toast("공유를 취소했어요");
@@ -7448,7 +7259,7 @@ const recapView = (() => {
   }
   function statsOf(ts, yearsRows, yearSel) {
     const yearKeys = Array.from(new Set(ts.map((t) => t.s.slice(0, 4)))).sort();
-    const ys = yearSel === "all" ? yearKeys : [yearSel];
+    const ys = Array.isArray(yearSel) ? yearSel : (yearSel === "all" ? yearKeys : [String(yearSel)]);
     let km = 0, sk = 0, dwl = 0, span = 0, photos = 0, far = 0, cap = 0; const placeSet = new Set(); let longest = null; const byReg = {};
     for (const t of ts) {
       km += +t.km || 0; sk += +t.sk || 0;
@@ -7467,12 +7278,14 @@ const recapView = (() => {
     }
     return { trips: ts.length, km, sk, dwl, span, photos, far, cap, places: placeSet.size, longest, byReg, yearKeys };
   }
-  function renderShareCard(yearSel) {
-    const allRaw = yearSel === "all" ? RV.trips : RV.trips.filter((t) => t.start.slice(0, 4) === yearSel);
+  function renderShareCard(info) {
+    // info: shareScopeInfo() — 전체 기간 / 특정 연도 / 기간 설정(시작일~종료일) 중 선택한 범위
+    if (typeof info === "string") info = Object.assign(shareScopeInfo(), { mode: info === "all" ? "all" : "year", trips: info === "all" ? RV.trips : RV.trips.filter((t) => t.start.slice(0, 4) === info), title: (info === "all" ? "전체 기간" : info + "년") + " Recap" });
+    const allRaw = info.trips;
     const all = allRaw.map((t) => ({ s: t.start, e: t.end, d: t.days, r: t.region, p: t.places.slice(), km: t.km, sk: t.straightKm, ph: t.photos }));
     const plMap = {}; RV.places.forEach((p) => (plMap[p.full] = p));
-    const years = Array.from(new Set(all.map((t) => t.s.slice(0, 4)))).sort();
-    const st = statsOf(all, RV.years, yearSel);
+    const years = info.years || Array.from(new Set(all.map((t) => t.s.slice(0, 4)))).sort();
+    const st = statsOf(all, RV.years, years);
     const W = 1080, H = 1350;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d");
@@ -7494,14 +7307,16 @@ const recapView = (() => {
       ctx.beginPath(); ctx.arc(x, y, (i % 3 === 0) ? 1.6 : 1.0, 0, 6.283); ctx.fill();
     }
 
-    const label = yearSel === "all" ? (years.length > 1 ? years[0] + "–" + years[years.length - 1] : years[0]) : yearSel;
-    const title = yearSel === "all" ? (years.length > 1 ? years[0] + "–" + years[years.length - 1] + " Recap" : years[0] + " Recap") : yearSel + " Recap";
+    const title = info.title || (years.length > 1 ? years[0] + "–" + years[years.length - 1] + " Recap" : (years[0] || "") + " Recap");
 
     // 헤더
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#e9c27a"; ctx.font = "600 26px Georgia, 'Times New Roman', serif";
     ctx.fillText("FAMILY TRAVEL RECAP", W / 2, 76);
-    ctx.fillStyle = "#e9c27a"; ctx.font = "italic 700 88px Georgia, 'Times New Roman', serif";
+    // 제목이 길면(기간 설정: 2026-05-01 ~ 2026-06-30 Recap) 카드 폭 안에 들어오도록 글자 크기를 줄인다
+    let tfs = title.length > 24 ? 56 : title.length > 16 ? 68 : 88;
+    ctx.fillStyle = "#e9c27a"; ctx.font = "italic 700 " + tfs + "px Georgia, 'Times New Roman', serif";
+    while (tfs > 32 && ctx.measureText(title).width > W - 110) { tfs -= 4; ctx.font = "italic 700 " + tfs + "px Georgia, 'Times New Roman', serif"; }
     ctx.shadowColor = "rgba(233,194,122,.45)"; ctx.shadowBlur = 26;
     ctx.fillText(title, W / 2, 168); ctx.shadowBlur = 0;
     ctx.fillStyle = "#9db4d6"; ctx.font = "600 28px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
@@ -7619,6 +7434,7 @@ const recapView = (() => {
       '<div class="rc-modal" role="dialog" aria-modal="true" aria-label="요약 이미지 공유">' +
         '<div class="rc-modal-head"><h3>🖼️ 요약 이미지 카드</h3><button type="button" class="rc-chip-x" id="rcImgClose" aria-label="닫기">×</button></div>' +
         '<div class="rc-modal-body"><img class="rc-preview-img" id="rcImgPreview" alt="여행 리캡 요약 카드" />' +
+        '<p class="rc-modal-note" id="rcImgNote"></p>' +
         '<p class="rc-modal-note">기간·횟수·이동거리·방문 곳·최다/최장 여행과 동선 지도를 한 장으로 담았어요. 시트 주소·계정 정보는 들어가지 않아요.</p></div>' +
         '<div class="rc-modal-foot"><button type="button" class="rc-btn" id="rcImgDownload">⬇️ PNG 저장</button><button type="button" class="rc-btn rc-primary" id="rcImgShare">📤 공유</button></div>' +
       "</div>";
@@ -7637,14 +7453,17 @@ const recapView = (() => {
   async function onShareImg() {
     if (!hasData()) return;
     try {
-      const y = scopeForShare();
-      const cv = renderShareCard(y);
-      const label = shareScopeLabel();
-      imgName = "여행리캡-" + label + ".png";
+      const info = shareScopeInfo();
+      if (!info.trips.length) { toast(info.emptyMsg); fillExt(); return; }
+      const cv = renderShareCard(info);
+      imgName = "여행리캡-" + info.fileLabel + ".png";
       const blob = await new Promise((res) => cv.toBlob((b) => res(b), "image/png"));
       imgBlob = blob;
       ensureImgModal();
       $("rcImgPreview").src = cv.toDataURL("image/png");
+      $("rcImgPreview").alt = "여행 리캡 요약 카드 · " + info.title;
+      const inote = $("rcImgNote");
+      if (inote) inote.textContent = "공유 범위: " + info.label + " · " + info.trips.length + "회 · " + fmtShareKm(info.km) + " km";
       imgOverlay.hidden = false;
     } catch (e) {
       console.error("리캡 이미지 생성 실패", e);
@@ -7870,7 +7689,6 @@ function bindUI() {
       else if (!$("cloudOverlay").hidden) closeCloudModal();
       else if (!$("bulkOverlay").hidden) closeBulkModal();
       else if (!$("aboutOverlay").hidden) closeAbout();
-      else if (!$("trailPanel").hidden) closeTrail();
       else if (state.selected) closePanel();
     }
     if (!$("lightbox").hidden) {
@@ -7882,7 +7700,6 @@ function bindUI() {
   bindInstall();
   bindPanel();
   bindCloud();
-  bindTrail();
   bindBulk();
   bindFocusModal();
   bindPosterModal();

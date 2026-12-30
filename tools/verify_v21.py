@@ -7,7 +7,7 @@
 
 - 데스크톱 1280x900 · 모바일 390x844
 - 콘솔 에러 0건
-- 예시 채우기 → 발자취 동선(경로선·번호 마커·누적 km·재생/일시정지/속도/초기화)
+- 예시 채우기 → 발자취 기능(v3.1에서 제거)이 화면·지도 레이어에 없는지 확인
 - 태그 필터, 포스터, 룰렛, 설정(드라이브) 모달
 - 여러 지역 사진 한 번에 올리기(GPS/날짜별 묶음 미리보기 → 저장)
 - 스크린샷: shots/korea-photo-map-v21-desktop.png / -mobile.png (KPM_SHOTS 로 경로 변경)
@@ -20,6 +20,10 @@ import socketserver
 import struct
 import sys
 import threading
+
+_LIBS = "/workspace/.local/libs/usr/lib/x86_64-linux-gnu"
+if os.path.isdir(_LIBS):
+    os.environ["LD_LIBRARY_PATH"] = _LIBS + (":" + os.environ["LD_LIBRARY_PATH"] if os.environ.get("LD_LIBRARY_PATH") else "")
 
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw
@@ -154,36 +158,15 @@ def run_desktop(browser, url, photos, errors):
     page.wait_for_timeout(500)
 
     check("[D] 시·군·구 250개 렌더", page.eval_on_selector_all("#map .region", "e => e.length") == 250)
-    check("[D] 발자취 버튼", page.is_visible("#btnTrail"))
+    check("[D] 발자취 버튼·패널 제거됨(v3.1)", page.query_selector("#btnTrail") is None and page.query_selector("#trailPanel") is None)
 
     seed(page)
     n_trips = page.eval_on_selector_all(".trip", "e => e.length")
     check("[D] 예시 채우기 후 방문 지역", int(page.inner_text("#visitedCount")) >= 15, page.inner_text("#visitedCount"))
 
-    # ── 발자취 동선 재생 ─────────────────────────────
-    page.click("#btnTrail")
-    page.wait_for_selector("#trailPanel:not([hidden])")
-    page.wait_for_timeout(1200)
-    paths = page.eval_on_selector_all("#trail-layer path", "els => els.map(e => e.getAttribute('d'))")
-    stops = page.eval_on_selector_all("#trail-layer .trail-stop", "e => e.length")
-    km_text = page.inner_text("#trailKm")
-    summary = page.inner_text("#trailSummary")
-    check("[D] 동선 경로선 2겹(테두리+본선)", len(paths) == 2 and all(p and p.startswith("M") for p in paths), len(paths))
-    check("[D] 순서 번호 마커", stops >= 2, stops)
-    check("[D] 재생 중 누적 거리 표시", re.match(r"^[\d,]+ km$", km_text or "") and km_text != "0 km", km_text)
-    check("[D] 요약(곳·총 km)", "곳" in summary and "km" in summary, summary)
-    width = page.eval_on_selector("#trailBarFill", "e => parseFloat(e.style.width) || 0")
-    check("[D] 진행 바 재생", width > 0, width)
-    page.click("#trailPlay")  # 일시정지
-    paused = page.inner_text("#trailPlay")
-    check("[D] 일시정지 버튼 상태", "재생" in paused, paused)
-    page.click("#trailSpeed")
-    check("[D] 속도 1×→2×", page.inner_text("#trailSpeed").startswith("2"), page.inner_text("#trailSpeed"))
-    page.click("#trailReset")
-    page.wait_for_timeout(6500)  # 동선이 절반쯤 그려진 장면
+    check("[D] 발자취 지도 레이어 없음", page.query_selector("#trail-layer") is None)
     page.screenshot(path=os.path.join(SHOT_DIR, "korea-photo-map-v21-desktop.png"))
     check("[D] 데스크톱 스크린샷", os.path.exists(os.path.join(SHOT_DIR, "korea-photo-map-v21-desktop.png")))
-    page.click("#trailClose")
 
     # ── 태그 필터 ────────────────────────────────────
     tags = page.eval_on_selector_all("#filterTag option", "els => els.map(e => e.value).filter(Boolean)")
@@ -261,15 +244,11 @@ def run_mobile(browser, url, errors):
     check("[M] 지도 렌더", page.eval_on_selector_all("#map .region", "e => e.length") == 250)
     overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
     check("[M] 가로 넘침 없음", overflow <= 1, overflow)
-    check("[M] 발자취 버튼 보임", page.is_visible("#btnTrail"))
+    check("[M] 발자취 버튼 제거됨(v3.1)", page.query_selector("#btnTrail") is None and page.query_selector("#trailPanel") is None)
 
     seed(page)
-    page.click("#btnTrail")
-    page.wait_for_selector("#trailPanel:not([hidden])")
-    page.wait_for_timeout(3800)
-    box = page.eval_on_selector("#trailPanel", "e => { const r = e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; }")
-    check("[M] 발자취 패널이 화면 안", box["x"] >= 0 and box["x"] + box["w"] <= 391 and box["y"] + box["h"] <= 845, box)
-    check("[M] 누적 거리", page.inner_text("#trailKm") != "0 km", page.inner_text("#trailKm"))
+    page.wait_for_timeout(800)
+    check("[M] 발자취 오버레이 없음", page.query_selector(".trail-panel, #trail-layer") is None)
     page.screenshot(path=os.path.join(SHOT_DIR, "korea-photo-map-v21-mobile.png"))
     check("[M] 모바일 스크린샷", os.path.exists(os.path.join(SHOT_DIR, "korea-photo-map-v21-mobile.png")))
     ctx.close()
