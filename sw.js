@@ -2,11 +2,10 @@
  * 안드로이드 크롬 WebAPK 설치 조건(오프라인에서도 앱 셸 응답)을 채우고,
  * 지하철·산속처럼 신호가 약한 곳에서도 앱이 바로 열리게 한다.
  *
- * kpm-v21 (v2.1): 단일 index.html 구조로 합쳤다.
- *  - 사라진 styles.css·js/*·data/regions.json 을 프리캐시 목록에서 뺐다(없는 파일 요청으로 설치 실패 방지).
- *  - 화면·코드는 네트워크 우선, 아이콘은 캐시 먼저.
+ * kpm-v30 (v3.0): ✨ 여행 리캡 탭(동선 애니메이션·배속·반복/1회·연도별 대시보드·공유) 추가.
+ *  - 화면·코드는 네트워크 우선, 아이콘은 캐시 먼저. 프리캐시 목록은 그대로(index.html 단일 파일).
  */
-const VERSION = "kpm-v21";
+const VERSION = "kpm-v30";
 const CACHE = `kpm-shell-${VERSION}`;
 const CACHE_PREFIX = "kpm-shell-"; // 이 앱의 캐시만 지운다(github.io 한 origin에 다른 앱 캐시도 있다)
 const NETWORK_TIMEOUT = 3000; // 이보다 느리면 캐시로 먼저 열고, 네트워크는 뒤에서 반영

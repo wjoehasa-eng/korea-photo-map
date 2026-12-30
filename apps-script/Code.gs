@@ -51,7 +51,15 @@ var H_TRIPS = ['id', 'regionCode', 'regionName', 'date', 'title', 'memo', 'cover
 var H_PHOTOS = ['photoId', 'tripId', 'regionCode', 'driveFileId', 'fileName', 'mimeType', 'isCover', 'order', 'createdAt'];
 var H_REGIONS = ['regionCode', 'regionName', 'coverPhotoId', 'updatedAt'];
 
-var APP_VERSION = '2.1';
+/* ✨ 여행 리캡(v3.0): 누적 여행 리캡 탭이 쓰는 새 탭 — 기존 탭은 건드리지 않는다 */
+var SH_RECAP_TRIPS = 'recap_trips';
+var SH_RECAP_PLACES = 'recap_places';
+var SH_RECAP_YEARS = 'recap_years';
+var H_RECAP_TRIPS = ['id', 'start', 'end', 'days', 'region', 'places', 'km', 'straightKm', 'photos', 'memo', 'createdAt', 'updatedAt'];
+var H_RECAP_PLACES = ['full', 'short', 'prov', 'region', 'x', 'y', 'days', 'lab', 'dx', 'dy', 'an', 'origin'];
+var H_RECAP_YEARS = ['year', 'dwl', 'span', 'photos'];
+
+var APP_VERSION = '3.0';
 var TZ = 'Asia/Seoul';
 
 /* ── 진입점 ─────────────────────────────────────────────── */
@@ -91,6 +99,7 @@ function handle_(req) {
     if (action === 'ping') return json_(ping_());
     if (action === 'list') return json_(list_());
     if (action === 'photo') return json_(photo_(req));
+    if (action === 'recapList') return json_(recapList_());
 
     var lock = LockService.getScriptLock();
     lock.waitLock(30000);
@@ -101,6 +110,10 @@ function handle_(req) {
       if (action === 'setRegionCover') return json_(setRegionCover_(req));
       if (action === 'deletePhoto') return json_(deletePhoto_(req));
       if (action === 'deleteTrip') return json_(deleteTrip_(req));
+      if (action === 'recapSaveTrip') return json_(recapSaveTrip_(req));
+      if (action === 'recapSavePlace') return json_(recapSavePlace_(req));
+      if (action === 'recapDeleteTrip') return json_(recapDeleteTrip_(req));
+      if (action === 'recapImport') return json_(recapImport_(req));
     } finally {
       lock.releaseLock();
     }
@@ -123,11 +136,14 @@ function ping_() {
   } catch (e) {
     folder = false;
   }
+  var recap = 0;
+  try { recap = readTable_(SH_RECAP_TRIPS, H_RECAP_TRIPS).rows.length; } catch (e) { recap = 0; }
   return {
     ok: true,
     app: 'korea-photo-map',
     version: APP_VERSION,
     title: ss.getName(),
+    recapTrips: recap,
     trips: trips,
     photos: photos,
     regions: regions,
@@ -508,6 +524,261 @@ function deleteTrip_(req) {
 
   touchMeta_();
   return { ok: true, deleted: deleted, deletedPhotos: mine.length };
+}
+
+
+/* ── ✨ 여행 리캡 (v3.0) ────────────────────────────────────
+ * recap_trips  : 여행 한 건 = 한 줄 (id, start, end, days, region, places(|로 구분), km, straightKm, photos, memo, createdAt, updatedAt)
+ * recap_places : 리캡 지도(640×1138)에 찍는 장소 (full, short, prov, region, x, y, days, lab, dx, dy, an, origin)
+ * recap_years  : 연도 보충값 (year, dwl=기록 확인일, span=그해 일수, photos=사진 총수)
+ *   → 통계 대부분은 recap_trips 에서 매번 자동 계산하고, 이 탭은 그 계산으로 못 얻는 값만 보충한다.
+ *   → 장소·연도·여행은 모두 upsert(같은 키면 그 행을 고침)라 통째로 갈아 끼우기(import replace)도 간단하다.
+ */
+
+function ensureRecapSheets_() {
+  var ss = ss_();
+  var defs = [
+    { name: SH_RECAP_TRIPS, headers: H_RECAP_TRIPS },
+    { name: SH_RECAP_PLACES, headers: H_RECAP_PLACES },
+    { name: SH_RECAP_YEARS, headers: H_RECAP_YEARS }
+  ];
+  for (var i = 0; i < defs.length; i++) {
+    var sh = ss.getSheetByName(defs[i].name);
+    if (!sh) sh = ss.insertSheet(defs[i].name);
+    if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, defs[i].headers.length).setValues([defs[i].headers]);
+  }
+}
+
+function num_(v, d) {
+  if (v === undefined || v === null || v === '') return d === undefined ? 0 : d;
+  var n = Number(v);
+  return isFinite(n) ? n : (d === undefined ? 0 : d);
+}
+
+function toRecapTrip_(r) {
+  var places = str_(r.places).split('|').map(function (x) { return String(x).trim(); }).filter(function (x) { return !!x; });
+  return {
+    id: str_(r.id),
+    start: dateStr_(r.start),
+    end: dateStr_(r.end),
+    days: num_(r.days, 1),
+    region: str_(r.region) || '수도권',
+    places: places,
+    km: num_(r.km, 0),
+    straightKm: num_(r.straightKm, 0),
+    photos: num_(r.photos, 0),
+    memo: str_(r.memo),
+    createdAt: isoStr_(r.createdAt),
+    updatedAt: isoStr_(r.updatedAt)
+  };
+}
+
+function toRecapPlace_(r) {
+  return {
+    full: str_(r.full),
+    short: str_(r.short),
+    prov: str_(r.prov),
+    region: str_(r.region) || '수도권',
+    x: num_(r.x, 0),
+    y: num_(r.y, 0),
+    days: num_(r.days, 0),
+    lab: bool_(r.lab) ? 1 : 0,
+    dx: num_(r.dx, 0),
+    dy: num_(r.dy, 0),
+    an: str_(r.an) || 'start',
+    origin: bool_(r.origin)
+  };
+}
+
+function toRecapYear_(r) {
+  return { year: String(r.year), dwl: num_(r.dwl, 0), span: num_(r.span, 0), photos: num_(r.photos, 0) };
+}
+
+function recapList_() {
+  ensureRecapSheets_();
+  var places = readTable_(SH_RECAP_PLACES, H_RECAP_PLACES).rows.map(toRecapPlace_);
+  var trips = readTable_(SH_RECAP_TRIPS, H_RECAP_TRIPS).rows.map(toRecapTrip_);
+  var years = readTable_(SH_RECAP_YEARS, H_RECAP_YEARS).rows.map(toRecapYear_);
+  var origin = null;
+  for (var i = 0; i < places.length; i++) {
+    if (places[i].origin && !origin) origin = places[i];
+  }
+  return {
+    ok: true,
+    app: 'korea-photo-map',
+    version: APP_VERSION,
+    origin: origin,
+    places: places,
+    trips: trips,
+    years: years,
+    time: new Date().toISOString()
+  };
+}
+
+/** action=recapSavePlace — full 이 같으면 그 행을 고치고, 없으면 새로 만듭니다. */
+function recapSavePlace_(p) {
+  ensureRecapSheets_();
+  p = p || {};
+  var full = str_(p.full);
+  if (!full) throw new Error('장소 이름(full)이 없습니다.');
+  var table = readTable_(SH_RECAP_PLACES, H_RECAP_PLACES);
+  var old = null;
+  for (var i = 0; i < table.rows.length; i++) {
+    if (String(table.rows[i].full) === full) { old = table.rows[i]; break; }
+  }
+  var row = [
+    full,
+    str_(p.short, old && old.short),
+    str_(p.prov, old && old.prov),
+    str_(p.region, old && old.region) || '수도권',
+    num_(p.x !== undefined ? p.x : old && old.x, 0),
+    num_(p.y !== undefined ? p.y : old && old.y, 0),
+    num_(p.days !== undefined ? p.days : old && old.days, 0),
+    bool_(p.lab !== undefined ? p.lab : old && old.lab) ? 1 : 0,
+    num_(p.dx !== undefined ? p.dx : old && old.dx, 0),
+    num_(p.dy !== undefined ? p.dy : old && old.dy, 0),
+    str_(p.an, old && old.an) || 'start',
+    bool_(p.origin !== undefined ? p.origin : old && old.origin) ? 'TRUE' : ''
+  ];
+  if (old) table.sheet.getRange(old._row, 1, 1, H_RECAP_PLACES.length).setValues([row]);
+  else table.sheet.appendRow(row);
+  return {
+    ok: true,
+    place: toRecapPlace_({ full: row[0], short: row[1], prov: row[2], region: row[3], x: row[4], y: row[5], days: row[6], lab: row[7], dx: row[8], dy: row[9], an: row[10], origin: row[11] })
+  };
+}
+
+/** action=recapSaveTrip { trip, [place | places], [origin] } — trip.id 가 있으면 그 행을 고치고, 없으면 새로 만듭니다. */
+function recapSaveTrip_(req) {
+  ensureRecapSheets_();
+  var t = (req && req.trip) || req || {};
+  var table = readTable_(SH_RECAP_TRIPS, H_RECAP_TRIPS);
+  var id = str_(t.id) || newId_('rc');
+  var old = null;
+  for (var i = 0; i < table.rows.length; i++) {
+    if (String(table.rows[i].id) === id) { old = table.rows[i]; break; }
+  }
+  var places = t.places !== undefined ? t.places : (old && old.places);
+  if (Object.prototype.toString.call(places) === '[object Array]') places = places.join('|');
+  var nowIso = new Date().toISOString();
+  var row = [
+    id,
+    dateStr_(t.start !== undefined ? t.start : old && old.start),
+    dateStr_(t.end !== undefined ? t.end : old && old.end),
+    num_(t.days !== undefined ? t.days : old && old.days, 1),
+    str_(t.region, old && old.region) || '수도권',
+    str_(places),
+    num_(t.km !== undefined ? t.km : old && old.km, 0),
+    num_(t.straightKm !== undefined ? t.straightKm : old && old.straightKm, 0),
+    num_(t.photos !== undefined ? t.photos : old && old.photos, 0),
+    str_(t.memo, old && old.memo),
+    isoStr_(t.createdAt || (old && old.createdAt) || nowIso),
+    isoStr_(t.updatedAt || nowIso)
+  ];
+  if (old) table.sheet.getRange(old._row, 1, 1, H_RECAP_TRIPS.length).setValues([row]);
+  else table.sheet.appendRow(row);
+
+  if (req && req.place) {
+    var arr = Object.prototype.toString.call(req.place) === '[object Array]' ? req.place : [req.place];
+    for (var j = 0; j < arr.length; j++) recapSavePlace_(arr[j]);
+  }
+  if (req && req.origin) recapSavePlace_(req.origin);
+  touchMeta_();
+  return {
+    ok: true,
+    trip: toRecapTrip_({ id: row[0], start: row[1], end: row[2], days: row[3], region: row[4], places: row[5], km: row[6], straightKm: row[7], photos: row[8], memo: row[9], createdAt: row[10], updatedAt: row[11] })
+  };
+}
+
+/** action=recapDeleteTrip { id } */
+function recapDeleteTrip_(req) {
+  var id = str_((req && req.id) || (req && req.tripId));
+  if (!id) throw new Error('id 가 없습니다.');
+  var table = readTable_(SH_RECAP_TRIPS, H_RECAP_TRIPS);
+  for (var i = 0; i < table.rows.length; i++) {
+    if (String(table.rows[i].id) === id) {
+      table.sheet.deleteRow(table.rows[i]._row);
+      touchMeta_();
+      return { ok: true, deleted: id };
+    }
+  }
+  return { ok: true, deleted: '', missing: true };
+}
+
+/**
+ * action=recapImport { mode:'replace'|'merge', places:[...], years:[...], trips:[...] }
+ *  - replace: 세 리캡 탭의 내용을 비우고 통째로 갈아 끼웁니다(기존 여행기록·사진·지역 탭은 그대로).
+ *  - merge  : 같은 키(full / year / id)는 고치고 새 키는 더합니다.
+ */
+function recapImport_(req) {
+  ensureRecapSheets_();
+  var mode = str_(req && req.mode) || 'merge';
+  if (mode === 'replace') {
+    var names = [SH_RECAP_TRIPS, SH_RECAP_PLACES, SH_RECAP_YEARS];
+    for (var n = 0; n < names.length; n++) {
+      var shN = ss_().getSheetByName(names[n]);
+      if (shN && shN.getLastRow() > 1) shN.deleteRows(2, shN.getLastRow() - 1);
+    }
+  }
+  var out = { trips: 0, places: 0, years: 0, replaced: mode === 'replace' };
+
+  // places
+  var pTable = readTable_(SH_RECAP_PLACES, H_RECAP_PLACES);
+  var pRow = {};
+  for (var i1 = 0; i1 < pTable.rows.length; i1++) pRow[String(pTable.rows[i1].full)] = pTable.rows[i1]._row;
+  var pAppend = [];
+  var places = (req && req.places) || [];
+  for (var i = 0; i < places.length; i++) {
+    var p = places[i] || {};
+    var full = str_(p.full);
+    if (!full) continue;
+    var prow = [full, str_(p.short), str_(p.prov), str_(p.region) || '수도권', num_(p.x, 0), num_(p.y, 0), num_(p.days, 0),
+      bool_(p.lab) ? 1 : 0, num_(p.dx, 0), num_(p.dy, 0), str_(p.an) || 'start', bool_(p.origin) ? 'TRUE' : ''];
+    if (pRow[full]) pTable.sheet.getRange(pRow[full], 1, 1, H_RECAP_PLACES.length).setValues([prow]);
+    else { pAppend.push(prow); pRow[full] = -1; }
+    out.places++;
+  }
+  if (pAppend.length) pTable.sheet.getRange(pTable.sheet.getLastRow() + 1, 1, pAppend.length, H_RECAP_PLACES.length).setValues(pAppend);
+
+  // years
+  var yTable = readTable_(SH_RECAP_YEARS, H_RECAP_YEARS);
+  var yRow = {};
+  for (var i2 = 0; i2 < yTable.rows.length; i2++) yRow[String(yTable.rows[i2].year)] = yTable.rows[i2]._row;
+  var yAppend = [];
+  var years = (req && req.years) || [];
+  for (var y = 0; y < years.length; y++) {
+    var yr = years[y] || {};
+    var year = String(yr.year || '');
+    if (!/^\d{4}$/.test(year)) continue;
+    var yrow = [year, num_(yr.dwl, 0), num_(yr.span, 0), num_(yr.photos, 0)];
+    if (yRow[year]) yTable.sheet.getRange(yRow[year], 1, 1, H_RECAP_YEARS.length).setValues([yrow]);
+    else { yAppend.push(yrow); yRow[year] = -1; }
+    out.years++;
+  }
+  if (yAppend.length) yTable.sheet.getRange(yTable.sheet.getLastRow() + 1, 1, yAppend.length, H_RECAP_YEARS.length).setValues(yAppend);
+
+  // trips
+  var tTable = readTable_(SH_RECAP_TRIPS, H_RECAP_TRIPS);
+  var tRow = {};
+  for (var i3 = 0; i3 < tTable.rows.length; i3++) tRow[String(tTable.rows[i3].id)] = tTable.rows[i3]._row;
+  var tAppend = [];
+  var nowIso = new Date().toISOString();
+  var trips = (req && req.trips) || [];
+  for (var t = 0; t < trips.length; t++) {
+    var tr = trips[t] || {};
+    var id = str_(tr.id) || newId_('rc');
+    var placesStr = Object.prototype.toString.call(tr.places) === '[object Array]' ? tr.places.join('|') : str_(tr.places);
+    var trow = [id, dateStr_(tr.start), dateStr_(tr.end), num_(tr.days, 1), str_(tr.region) || '수도권', placesStr,
+      num_(tr.km, 0), num_(tr.straightKm, 0), num_(tr.photos, 0), str_(tr.memo),
+      isoStr_(tr.createdAt || nowIso), isoStr_(tr.updatedAt || nowIso)];
+    if (tRow[id]) tTable.sheet.getRange(tRow[id], 1, 1, H_RECAP_TRIPS.length).setValues([trow]);
+    else { tAppend.push(trow); tRow[id] = -1; }
+    out.trips++;
+  }
+  if (tAppend.length) tTable.sheet.getRange(tTable.sheet.getLastRow() + 1, 1, tAppend.length, H_RECAP_TRIPS.length).setValues(tAppend);
+
+  touchMeta_();
+  return { ok: true, mode: mode, trips: out.trips, places: out.places, years: out.years, replaced: out.replaced };
 }
 
 /* ── 시트 읽기/쓰기 도우미 ──────────────────────────────── */

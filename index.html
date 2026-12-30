@@ -69,7 +69,7 @@ window.__LG_CFG = { keys: ['kpm.hasData'], msg: '시트에서 불러오는 중�
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
 <style>
-/* 여행 사진 지도 v2.1 — 아기자기한 파스텔 여행 앨범 톤 */
+/* 여행 사진 지도 v3.0 — 아기자기한 파스텔 여행 앨범 톤 + ✨ 여행 리캡 */
 :root {
   --sea-1: #dff1f7;
   --sea-2: #e7f6f0;
@@ -1279,6 +1279,234 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 </style>
+<style id="recapStyle">
+/* ── ✨ 여행 리캡 (korea-photo-map v3.0) — 다크 지도 동선 + 연도별 대시보드 ──
+ * 모든 선택자 rc- 접두사. 공유용 단일 HTML에 그대로 들어가므로 외부 자원·@import 없음. */
+.rc-root{
+  --rc-ink:#e9f1ff; --rc-dim:#93a9c9; --rc-line:rgba(140,180,255,.14);
+  --rc-gold:#e9c27a; --rc-cyan:#5fd0ff; --rc-mint:#7cf7c4; --rc-violet:#b79cff; --rc-amber:#ffb266; --rc-pink:#ff7ab6;
+  position:relative; color:var(--rc-ink);
+  font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR','Segoe UI',Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  border-radius:24px; padding:14px clamp(10px,1.8vw,22px) 22px;
+  background:
+    radial-gradient(1200px 700px at 50% -12%, rgba(46,92,186,.30), transparent 62%),
+    radial-gradient(900px 640px at 88% 108%, rgba(93,66,196,.20), transparent 62%),
+    radial-gradient(800px 600px at 4% 100%, rgba(20,118,146,.16), transparent 62%),
+    #040a15;
+  box-shadow:0 22px 60px rgba(20,40,90,.28), inset 0 0 0 1px rgba(120,160,255,.16);
+}
+.rc-root *, .rc-root *::before, .rc-root *::after{ box-sizing:border-box; }
+.rc-root button{ font:inherit; color:inherit; cursor:pointer; }
+.rc-root h2, .rc-root h3, .rc-root h4, .rc-root p{ margin:0; }
+
+/* standalone (공유 HTML) 페이지 */
+html.rc-html, body.rc-standalone{ margin:0; padding:0; background:#040a15; }
+body.rc-standalone{ min-height:100vh;
+  background:
+    radial-gradient(1100px 700px at 50% -12%, rgba(46,92,186,.30), transparent 62%),
+    radial-gradient(900px 640px at 88% 108%, rgba(93,66,196,.20), transparent 62%),
+    radial-gradient(800px 600px at 4% 100%, rgba(20,118,146,.16), transparent 62%),
+    #040a15; }
+body.rc-standalone .rc-root{ border-radius:0; min-height:100vh; box-shadow:none; padding:12px 12px 36px; max-width:1080px; margin:0 auto; }
+body.rc-standalone .rc-stage{ width:min(100%, 420px); max-width:calc(84vh * 9 / 16); }
+
+/* 도구 막대 */
+.rc-toolbar{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; padding:2px 0 10px; }
+.rc-btn{ border:1px solid rgba(140,180,255,.22); background:rgba(255,255,255,.05); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700; color:#e9f1ff; }
+.rc-btn.rc-primary{ background:linear-gradient(180deg,#2f74f5,#1b4fc0); border-color:transparent; color:#fff; min-width:100px; box-shadow:0 6px 18px rgba(35,95,220,.35); }
+.rc-btn:active{ transform:scale(.98); }
+.rc-seg{ display:inline-flex; align-items:center; background:rgba(255,255,255,.05); border:1px solid rgba(140,180,255,.16); border-radius:999px; padding:3px; gap:2px; max-width:100%; }
+.rc-seg button{ border:0; background:transparent; border-radius:999px; padding:6px 11px; font-size:12.5px; font-weight:700; color:#9db0cc; white-space:nowrap; flex:none; }
+.rc-seg button.on{ background:rgba(93,208,255,.18); color:#eef7ff; box-shadow:inset 0 0 0 1px rgba(93,208,255,.36); }
+.rc-seg.rc-speed{ padding-left:0; }
+.rc-seg .rc-seglab{ display:inline-flex; align-items:center; padding:0 3px 0 11px; font-size:11.5px; font-weight:700; color:#7f96b8; letter-spacing:.02em; white-space:nowrap; }
+.rc-seg.rc-speed button{ padding:6px 8px; min-width:36px; text-align:center; font-variant-numeric:tabular-nums; }
+.rc-yearseg{ overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+.rc-yearseg::-webkit-scrollbar{ display:none; }
+@media (max-width:600px){
+  .rc-yearseg{ flex:1 1 100%; justify-content:flex-start; }
+  .rc-toolbar{ gap:6px; padding-bottom:8px; }
+  .rc-toolbar .rc-btn{ min-width:92px; }
+}
+
+/* 지도 무대 */
+.rc-mapwrap{ display:flex; justify-content:center; padding:0 4px; }
+.rc-stage{
+  position:relative; --u:0.55px;
+  width:min(100%, 392px); max-width:calc(66vh * 9 / 16);
+  aspect-ratio:9/16; border-radius:26px; overflow:hidden; isolation:isolate;
+  box-shadow:0 26px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(120,160,255,.16), inset 0 0 90px rgba(18,52,120,.40);
+  background:
+    radial-gradient(72% 52% at 50% 40%, rgba(28,70,140,.36), transparent 68%),
+    radial-gradient(48% 32% at 62% 94%, rgba(18,58,120,.26), transparent 72%),
+    radial-gradient(rgba(180,210,255,.34) .55px, transparent .9px),
+    radial-gradient(rgba(160,200,255,.20) .55px, transparent .9px),
+    linear-gradient(180deg,#061021 0%,#040b17 52%,#02060d 100%);
+  background-size:auto,auto,133px 133px,211px 211px,auto;
+  background-position:center,center,0 0,40px 70px,center;
+}
+.rc-map{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.rc-land path{ fill:#0e2039; stroke:#3b5f95; stroke-width:.85; stroke-linejoin:round; filter:drop-shadow(0 0 2.5px rgba(70,140,255,.22)); }
+.rc-arc{ fill:none; stroke-linecap:round; filter:url(#rcGlow); transition:opacity .5s; }
+.rc-plabel{ font-size:12.5px; font-weight:700; fill:#cfe2ff; paint-order:stroke; stroke:rgba(4,10,21,.9); stroke-width:3.2px; stroke-linejoin:round; letter-spacing:.01em; }
+.rc-plabel.rc-hub{ fill:#ffdf9e; font-size:14px; font-weight:800; }
+.rc-clabel{ font-size:12px; font-weight:800; fill:#ffffff; paint-order:stroke; stroke:rgba(4,10,21,.92); stroke-width:3.4px; stroke-linejoin:round; }
+.rc-pulse{ transform-box:fill-box; transform-origin:center; animation:rc-pulse 1.35s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes rc-pulse{ 0%{ transform:scale(.3); opacity:.95 } 100%{ transform:scale(3.2); opacity:0 } }
+.rc-opulse{ transform-box:fill-box; transform-origin:center; animation:rc-opulse 2.8s ease-out infinite; }
+.rc-opulse.rc-d2{ animation-delay:1.4s; }
+@keyframes rc-opulse{ 0%{ transform:scale(.25); opacity:.75 } 100%{ transform:scale(2.4); opacity:0 } }
+
+.rc-frame{ position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%); height:100%; aspect-ratio:9/16; width:100%; pointer-events:none; }
+.rc-frame > *{ pointer-events:auto; }
+.rc-stage-head{ position:absolute; top:calc(var(--u)*30); left:0; right:0; text-align:center; pointer-events:none; }
+.rc-stage-head h2{ margin:0; font-family:Georgia,'Times New Roman',serif; font-style:italic; font-weight:700;
+  font-size:calc(var(--u)*46); letter-spacing:.015em; color:#e9c27a; text-shadow:0 0 calc(var(--u)*20) rgba(233,194,122,.38); }
+.rc-stage-head p{ margin:calc(var(--u)*5) 0 0; font-size:calc(var(--u)*16.5); letter-spacing:.14em; color:#9db4d6; font-weight:600; }
+.rc-stage-chip{ position:absolute; top:calc(var(--u)*30); right:calc(var(--u)*22); font-size:calc(var(--u)*12.5); font-weight:700; color:#a9c2e4;
+  padding:calc(var(--u)*5) calc(var(--u)*10); border-radius:999px; background:rgba(8,20,42,.55); border:1px solid rgba(120,160,255,.22); white-space:nowrap; pointer-events:none; }
+.rc-ticker{ position:absolute; left:calc(var(--u)*28); bottom:calc(var(--u)*34); max-width:74%; pointer-events:none; }
+.rc-tk-date{ font-size:calc(var(--u)*15); color:#a9c0e0; letter-spacing:.02em; margin-bottom:calc(var(--u)*5); white-space:nowrap; }
+.rc-tk-route{ font-size:calc(var(--u)*31); font-weight:800; letter-spacing:-.01em; color:#f5f9ff;
+  text-shadow:0 0 calc(var(--u)*16) rgba(120,190,255,.4); white-space:nowrap; line-height:1.15; }
+.rc-sound{ position:absolute; right:calc(var(--u)*20); bottom:calc(var(--u)*24); display:flex; align-items:center; gap:calc(var(--u)*5);
+  padding:calc(var(--u)*7) calc(var(--u)*12); border-radius:999px; background:rgba(10,22,44,.62); border:1px solid rgba(140,180,255,.26);
+  font-size:calc(var(--u)*12.5); font-weight:700; color:#cfe2ff; }
+.rc-sound.on{ color:#fff; border-color:rgba(124,247,196,.5); box-shadow:0 0 14px rgba(124,247,196,.25); }
+.rc-prog{ position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.07); }
+.rc-prog i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#5fd0ff,#b79cff,#ffb266); box-shadow:0 0 10px rgba(95,208,255,.6); transition:width .25s linear; }
+.rc-legend{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; padding:12px 14px 0; font-size:12px; color:#95abc9; }
+.rc-legend span{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.rc-legend i{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+
+/* 대시보드 */
+.rc-dash{ max-width:1080px; margin:14px auto 0; padding:0; }
+.rc-dash-head{ text-align:center; padding:8px 0 18px; }
+.rc-eyebrow{ display:inline-block; font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:13px; letter-spacing:.22em; color:#e9c27a; margin-bottom:8px; }
+.rc-dash-head h3{ margin:0; font-size:clamp(22px,4.4vw,34px); font-weight:800; letter-spacing:-.02em; color:#f2f7ff; }
+.rc-dash-head p{ margin:8px 0 0; font-size:12.5px; color:#8ea6c8; }
+.rc-card{ background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.028)); border:1px solid rgba(140,180,255,.16);
+  border-radius:22px; padding:18px 18px 16px; margin:0 0 14px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  box-shadow:0 18px 50px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06); }
+.rc-card-title{ display:flex; align-items:baseline; gap:8px; font-size:13.5px; font-weight:800; color:#dbe7fb; margin-bottom:14px; flex-wrap:wrap; }
+.rc-card-title span{ font-weight:600; color:#8fa6c8; font-size:12px; }
+.rc-card-title em{ margin-left:auto; font-style:normal; font-size:11.5px; color:#7e94b6; }
+.rc-bar-row{ display:grid; grid-template-columns:54px 1fr 104px 196px; align-items:center; gap:12px; padding:9px 0; }
+.rc-bar-year{ font-family:Georgia,'Times New Roman',serif; font-style:italic; font-weight:700; font-size:19px; color:#dfe9fb; }
+.rc-bar-track{ height:26px; border-radius:8px; background:rgba(255,255,255,.05); overflow:hidden; box-shadow:inset 0 0 0 1px rgba(140,180,255,.10); }
+.rc-bar-fill{ height:100%; width:var(--w); border-radius:8px; box-shadow:0 0 18px rgba(120,180,255,.18); transition:width 1.2s cubic-bezier(.2,.8,.2,1); }
+.rc-bar-val{ font-weight:800; font-size:19px; letter-spacing:-.01em; text-align:right; white-space:nowrap; }
+.rc-bar-val span{ font-size:11.5px; font-weight:700; color:#8fa6c8; margin-left:4px; }
+.rc-bar-meta{ font-size:12px; color:#93a9c9; white-space:nowrap; }
+.rc-bar-foot{ margin-top:10px; padding-top:11px; border-top:1px dashed rgba(140,180,255,.16); font-size:12px; color:#8ea6c8; display:flex; flex-wrap:wrap; gap:6px 14px; }
+.rc-bar-foot b{ color:#cfe0f8; font-weight:700; }
+.rc-cmp-wrap{ overflow-x:auto; scrollbar-width:none; }
+.rc-cmp-wrap::-webkit-scrollbar{ display:none; }
+.rc-cmp{ width:100%; border-collapse:collapse; font-size:13.5px; }
+.rc-cmp th, .rc-cmp td{ padding:10px 6px; border-bottom:1px solid rgba(140,180,255,.10); text-align:right; white-space:nowrap; }
+.rc-cmp thead th{ font-size:12px; font-weight:800; color:#9db4d6; border-bottom:1px solid rgba(140,180,255,.22); padding-bottom:8px; }
+.rc-cmp thead th:first-child{ text-align:left; }
+.rc-cmp .rc-th-item{ text-align:left; font-weight:600; color:#c4d4ec; font-size:12.5px; }
+.rc-cmp .rc-th-item .rc-u{ display:inline-block; margin-left:5px; font-size:11px; font-weight:600; color:#7e94b6; }
+.rc-cmp td{ font-weight:600; color:#b8c9e2; }
+.rc-cmp td.hi{ color:#ffe08a; font-weight:800; text-shadow:0 0 14px rgba(255,208,100,.35); }
+.rc-cmp td.na{ color:#6f84a4; }
+.rc-cmp tbody tr:last-child th, .rc-cmp tbody tr:last-child td{ border-bottom:0; }
+.rc-kpis{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 14px; }
+.rc-kpi{ background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.028)); border:1px solid rgba(140,180,255,.16);
+  border-radius:20px; padding:16px 16px 14px; box-shadow:0 14px 40px rgba(0,0,0,.3); }
+.rc-k-num{ font-size:clamp(24px,3.6vw,34px); font-weight:900; letter-spacing:-.02em; color:#f5f9ff; line-height:1.05; }
+.rc-k-num span{ font-size:13px; font-weight:700; color:#8fa6c8; margin-left:4px; }
+.rc-k-lab{ margin-top:7px; font-size:12px; font-weight:700; color:#a9c0e0; }
+.rc-k-sub{ margin-top:3px; font-size:11.5px; color:#7e94b6; }
+.rc-hl-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 14px; }
+.rc-hl-grid.rc-hl-4{ grid-template-columns:repeat(4,1fr); }
+.rc-hl-card{ background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.025)); border:1px solid rgba(140,180,255,.15); border-radius:20px; padding:14px 14px 10px; }
+.rc-hl-yr{ font-family:Georgia,'Times New Roman',serif; font-style:italic; font-weight:700; font-size:18px; margin-bottom:8px; }
+.rc-hl-card ul{ list-style:none; margin:0; padding:0; }
+.rc-hl-card li{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; padding:7px 0; border-bottom:1px dashed rgba(140,180,255,.12); font-size:12px; color:#c2d3ea; }
+.rc-hl-card li:last-child{ border-bottom:0; }
+.rc-hl-card li.rc-hl-none{ color:#7e94b6; font-weight:600; }
+.rc-hl-card li i{ width:6px; height:6px; border-radius:50%; flex:0 0 auto; align-self:center; }
+.rc-h-date{ font-weight:700; color:#dbe7fb; }
+.rc-h-name{ font-weight:800; color:#f2f7ff; }
+.rc-h-dur{ color:#8ea6c8; }
+.rc-h-km{ margin-left:auto; font-weight:800; color:#ffd98a; }
+.rc-h-tag{ font-size:10.5px; font-weight:800; color:#7cf7c4; border:1px solid rgba(124,247,196,.4); border-radius:999px; padding:1px 6px; }
+.rc-foot{ font-size:11.5px; color:#7e94b6; line-height:1.65; padding:2px 4px 0; }
+.rc-foot b{ color:#a9c0e0; }
+
+@media (max-width:820px){
+  .rc-bar-row{ grid-template-columns:44px 1fr 92px; grid-template-areas:"y t v" "m m m"; row-gap:3px; }
+  .rc-bar-year{ grid-area:y; font-size:17px; }
+  .rc-bar-track{ grid-area:t; }
+  .rc-bar-val{ grid-area:v; font-size:17px; }
+  .rc-bar-meta{ grid-area:m; font-size:11.5px; padding-left:2px; }
+  .rc-kpis{ grid-template-columns:1fr; }
+  .rc-hl-grid, .rc-hl-grid.rc-hl-4{ grid-template-columns:1fr; }
+  .rc-cmp{ font-size:12px; }
+  .rc-cmp th, .rc-cmp td{ padding:8px 3px; }
+  .rc-cmp .rc-th-item{ font-size:11.5px; }
+  .rc-card{ padding:14px 12px 12px; border-radius:18px; }
+}
+@media (max-width:420px){
+  .rc-cmp{ font-size:11.5px; }
+  .rc-cmp thead th{ font-size:11px; }
+  .rc-cmp .rc-th-item{ font-size:11px; }
+  .rc-cmp .rc-th-item .rc-u{ display:none; }
+}
+@media (prefers-reduced-motion:reduce){
+  .rc-pulse, .rc-opulse{ animation:none; }
+}
+
+/* 앱 전용(공유 HTML에는 없음): 공유·데이터 관리·빈 상태·여행 추가 모달 */
+.rc-ext{ max-width:1080px; margin:0 auto; }
+.rc-share-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.rc-share-note{ margin-top:10px; font-size:11.5px; line-height:1.6; color:#7e94b6; }
+.rc-share-note b{ color:#a9c0e0; }
+.rc-src-pill{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:#a9c0e0;
+  padding:6px 10px; border-radius:999px; background:rgba(140,180,255,.10); border:1px solid rgba(140,180,255,.22); white-space:nowrap; }
+.rc-src-pill.ok{ color:#bff5dc; border-color:rgba(124,247,196,.36); background:rgba(124,247,196,.10); }
+.rc-src-pill.warn{ color:#ffe0a8; border-color:rgba(255,210,120,.36); background:rgba(255,210,120,.10); }
+.rc-empty{ max-width:640px; margin:6px auto 0; text-align:center; padding:34px 16px 18px; }
+.rc-empty .rc-empty-emoji{ font-size:44px; line-height:1; }
+.rc-empty h3{ margin:12px 0 6px; font-size:20px; font-weight:800; color:#f2f7ff; }
+.rc-empty p{ font-size:13px; line-height:1.7; color:#93a9c9; }
+.rc-empty .rc-empty-msg{ margin-top:8px; font-size:12.5px; color:#ffd98a; }
+.rc-empty .rc-share-row{ justify-content:center; margin-top:16px; }
+.rc-trips{ margin-top:12px; }
+.rc-trips summary{ cursor:pointer; font-size:12.5px; font-weight:700; color:#cfe0f8; padding:6px 0; }
+.rc-trips summary span{ font-weight:600; color:#7e94b6; margin-left:6px; }
+.rc-trip-list{ max-height:260px; overflow:auto; margin-top:6px; border-top:1px solid rgba(140,180,255,.12); }
+.rc-trip-row{ display:flex; align-items:center; gap:8px; padding:7px 2px; border-bottom:1px solid rgba(140,180,255,.08); font-size:12px; color:#b8c9e2; }
+.rc-trip-row .rc-tr-date{ width:88px; flex:none; color:#dbe7fb; font-weight:700; }
+.rc-trip-row .rc-tr-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; color:#eef7ff; }
+.rc-trip-row .rc-tr-km{ flex:none; color:#ffd98a; font-weight:700; }
+.rc-trip-row .rc-tr-del{ flex:none; border:1px solid rgba(255,120,140,.3); background:rgba(255,120,140,.10); color:#ffb3c0; border-radius:8px; padding:2px 8px; font-size:11px; font-weight:700; }
+
+/* 앱 모달(여행 추가·이미지 미리보기) */
+.rc-modal-overlay{ position:fixed; inset:0; z-index:120; background:rgba(20,26,40,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
+.rc-modal-overlay[hidden]{ display:none; }
+.rc-modal{ width:min(560px, 100%); max-height:90vh; overflow:auto; background:#fffdf9; color:#4c4238; border-radius:22px; box-shadow:0 24px 70px rgba(20,30,60,.4); }
+.rc-modal-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 16px 10px; border-bottom:1px solid #f2e8da; position:sticky; top:0; background:#fffdf9; z-index:1; }
+.rc-modal-head h3{ margin:0; font-family:var(--font-title, Jua), sans-serif; font-size:19px; }
+.rc-modal-body{ padding:14px 16px; display:flex; flex-direction:column; gap:12px; }
+.rc-field{ display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:#7a6a58; font-weight:600; }
+.rc-field input, .rc-field select, .rc-field textarea{ font:inherit; font-weight:500; color:#4c4238; background:#fff; border:1.5px solid #ecdfce; border-radius:12px; padding:9px 10px; font-size:14px; width:100%; }
+.rc-field-row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.rc-pick-row{ display:flex; gap:6px; }
+.rc-pick-row select{ flex:1; min-width:0; }
+.rc-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.rc-chip{ display:inline-flex; align-items:center; gap:4px; background:#eef7ff; border:1px solid #cfe4f7; color:#2b5c86; border-radius:999px; padding:4px 6px 4px 10px; font-size:12.5px; font-weight:700; }
+.rc-chip button{ border:0; background:transparent; color:#7c9ab6; font-size:14px; line-height:1; padding:0 2px; }
+.rc-chip-x{ border:0; background:#f4ece1; border-radius:50%; width:22px; height:22px; }
+.rc-modal-foot{ display:flex; justify-content:flex-end; gap:8px; padding:10px 16px 16px; position:sticky; bottom:0; background:#fffdf9; border-top:1px solid #f2e8da; }
+.rc-preview-img{ display:block; width:100%; height:auto; border-radius:14px; background:#040a15; }
+.rc-modal-note{ font-size:11.5px; color:#8a7d6e; line-height:1.6; }
+@media (max-width:480px){ .rc-field-row2{ grid-template-columns:1fr; } }
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -1296,6 +1524,7 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
       <button class="view-tab active" type="button" data-view="map" role="tab" aria-selected="true">🗺️ 지도</button>
       <button class="view-tab" type="button" data-view="timeline" role="tab" aria-selected="false">📅 타임라인</button>
       <button class="view-tab" type="button" data-view="stats" role="tab" aria-selected="false">📊 통계</button>
+      <button class="view-tab" type="button" data-view="recap" role="tab" aria-selected="false">✨ 리캡</button>
     </nav>
 
     <div class="progress" id="progressBadge" title="방문한 시·군·구">
@@ -1402,6 +1631,7 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
 
     <section class="subview" id="timelineView" hidden aria-label="여행 타임라인"></section>
     <section class="subview" id="statsView" hidden aria-label="여행 통계"></section>
+    <section class="subview recap-view" id="recapView" hidden aria-label="여행 리캡"></section>
 
     <aside class="panel" id="panel" aria-label="지역 여행 기록" aria-hidden="true">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -1686,7 +1916,7 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
 <div class="overlay" id="aboutOverlay" hidden>
   <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
     <header class="modal-head">
-      <h3 id="aboutTitle">이 앱은 (v2.1)</h3>
+      <h3 id="aboutTitle">이 앱은 (v3.0)</h3>
       <button class="btn icon ghost" id="aboutClose" type="button" aria-label="닫기">×</button>
     </header>
     <div class="modal-body about">
@@ -1698,6 +1928,7 @@ button, select, input, textarea { font-family: inherit; color: inherit; }
         <li><b>🎯 지도 사진 위치 조절:</b> 좁거나 길쭉한 지역에서도 얼굴·풍경이 잘리지 않게 드래그와 확대로 조절할 수 있어요.</li>
         <li><b>💮 스탬프 &amp; ★ 위시리스트 &amp; 🎲 룰렛:</b> 사진 없는 방문도 스탬프로 채우고, 가고 싶은 곳을 찜하거나 룰렛으로 다음 여행지를 뽑아 보세요.</li>
         <li><b>📅 타임라인 &amp; 📊 통계 &amp; 🖼️ 포스터:</b> 연도·태그 필터로 지도를 보고, 시·도별 달성률 통계와 고화질 PNG 포스터를 저장할 수 있어요.</li>
+        <li><b>✨ 리캡:</b> 해마다 쌓이는 여행 기록을 다크 지도 동선 애니메이션(배속 0.5x·1x·2x·4x, 반복/1회)과 연도별 비교 대시보드로 돌아보고, 앱·계정 없는 사람에게 <b>읽기 전용 단일 HTML·요약 이미지</b>로 공유할 수 있어요. 리캡 데이터는 비공개 시트의 <b>recap_trips·recap_places·recap_years</b> 탭에만 쌓입니다.</li>
         <li><b>📦 ZIP 백업 &amp; ☁️ 드라이브 동기화:</b> 사진 원본이 그대로 담긴 ZIP 백업을 지원하며, 태그까지 시트에 함께 보관돼요. 비밀 토큰을 넣으면 웹앱 주소를 아는 사람만 연결할 수 있어요.</li>
       </ul>
       <p class="credit">행정구역 경계: 통계청(KOSTAT) 2018 기반 · 인천 미추홀구·대구 군위군 현행화</p>
@@ -2670,6 +2901,25 @@ const cloud = (() => {
   async function deletePhotoRemote(photoId) { return await call({ action: "deletePhoto", photoId }); }
   async function deleteTripRemote(tripId) { return await call({ action: "deleteTrip", tripId }); }
 
+  // ✨ 리캡 API (Code.gs v3.0). 서버가 이전 버전이면 recapOk=false 로 기억해 둔다.
+  let recapOk = null;
+  async function recapList() {
+    try {
+      const d = await call({ action: "recapList" }, { timeout: 20000 });
+      recapOk = true;
+      return d;
+    } catch (e) {
+      if (/알 수 없는 action/.test(String((e && e.message) || ""))) recapOk = false;
+      throw e;
+    }
+  }
+  async function recapSaveTrip(trip, extra = {}) {
+    return await call({ action: "recapSaveTrip", trip, place: extra.place || null, origin: extra.origin || null });
+  }
+  async function recapDeleteTrip(id) { return await call({ action: "recapDeleteTrip", id }); }
+  async function recapImport(payload) { return await call({ action: "recapImport", ...payload }, { timeout: 60000 }); }
+  function recapAvailable() { return enabled() && recapOk !== false; }
+
   async function pushTrip(tripId, { onStatus } = {}) {
     if (!enabled()) return { skipped: true };
     const trip = (await listTrips()).find((t) => t.id === tripId);
@@ -2961,6 +3211,7 @@ const cloud = (() => {
     setRegionNameResolver, getUrl, setUrl, getToken, setToken, enabled, lastSync, ping,
     fetchList, downloadPhotoBlob, saveTripRemote, uploadPhotoRemote, setCoverRemote,
     setRegionCoverRemote, deletePhotoRemote, deleteTripRemote, pushTrip, addTombstone, syncAll,
+    recapList, recapSaveTrip, recapDeleteTrip, recapImport, recapAvailable,
   };
 })();
 
@@ -4233,9 +4484,12 @@ async function switchView(view) {
   $("mapWrap").hidden = view !== "map";
   $("timelineView").hidden = view !== "timeline";
   $("statsView").hidden = view !== "stats";
+  $("recapView").hidden = view !== "recap";
   if (view !== "map" && state.selected) closePanel();
+  if (view !== "recap") recapView.onHide();
   if (view === "timeline") await renderTimeline();
   if (view === "stats") renderStats();
+  if (view === "recap") await recapView.onShow();
 }
 
 async function renderTimeline() {
@@ -6002,6 +6256,1430 @@ function bindInstall() {
   window.addEventListener("appinstalled", () => { install.prompt = null; syncInstallMenuItem(); toast("홈 화면에 추가했어요 🎉"); });
   syncInstallMenuItem();
 }
+
+// ════════════════════════════════════════════════════════════════
+// ✨ 여행 리캡 (v3.0) — 다크 지도 동선 애니메이션 + 연도별 대시보드
+//  · 데이터는 비공개 시트(recap_trips/recap_places/recap_years) 또는
+//    이 기기의 JSON 에서만 불러온다. 공개 저장소에는 실제 기록이 없다.
+//  · recapBoot() 는 바깥 변수를 쓰지 않는 자기완결 함수 —
+//    toString() 그대로 공유용 단일 HTML(읽기 전용)에 넣는다.
+// ════════════════════════════════════════════════════════════════
+const RECAP_PROVS = [{"n": "제주특별자치도", "d": "M303.2,929.9 305.1,933.4 304.5,935.2 302.3,934.7 301.5,933.0 303.2,929.9ZM282.5,923.8 284.8,925.3 288.1,924.8 288.5,926.9 291.6,929.7 293.3,929.0 296.9,929.8 298.5,933.4 297.2,935.6 298.1,937.6 300.9,937.5 301.4,939.2 299.8,940.7 297.6,947.5 297.5,949.7 295.6,950.3 293.5,952.6 292.9,955.3 290.1,958.2 290.7,959.3 289.1,961.8 285.8,962.9 282.3,962.1 278.4,966.3 276.8,966.2 272.0,967.6 268.2,967.4 266.1,968.2 263.4,971.7 261.0,972.5 259.5,971.3 255.0,972.3 251.8,971.8 250.4,973.4 248.0,973.4 245.8,974.5 243.5,971.9 241.2,973.1 239.0,971.3 235.7,973.2 228.0,972.2 225.4,974.4 224.8,976.8 222.3,978.7 219.7,975.9 217.7,972.7 213.8,971.0 211.8,969.1 209.1,964.2 209.8,963.2 209.3,959.6 210.0,956.3 212.6,953.5 215.4,951.8 216.5,949.7 218.2,948.9 221.0,945.9 221.0,943.3 226.3,940.8 226.6,938.6 229.9,938.5 235.8,935.2 236.9,936.0 247.0,932.2 248.6,930.5 251.1,931.2 254.0,929.1 255.1,930.6 259.0,929.7 260.9,928.1 265.1,928.0 266.3,925.3 268.0,926.0 275.1,925.4 276.1,924.6 279.6,925.0 282.5,923.8Z"}, {"n": "경상남도", "d": "M454.8,764.4 458.1,765.1 459.5,769.0 455.5,768.5 453.2,766.6 454.8,764.4ZM447.6,755.4 450.2,756.1 450.7,758.4 448.4,758.4 447.6,755.4ZM484.0,740.1 485.2,745.0 486.9,747.3 484.8,748.7 482.5,748.1 482.7,746.0 481.2,744.2 484.0,740.1ZM454.8,736.5 458.0,739.7 455.9,742.4 452.0,741.4 450.4,739.0 452.4,736.7 454.8,736.5ZM449.9,733.5 451.6,734.7 449.9,738.1 448.2,738.5 446.5,736.2 446.9,734.5 449.9,733.5ZM430.7,724.8 431.1,727.9 434.7,732.1 433.9,735.6 434.2,737.9 429.7,735.6 429.5,736.7 425.2,737.0 423.0,736.0 422.2,732.1 424.2,730.6 426.3,726.2 427.6,724.8 430.7,724.8ZM414.4,720.9 417.0,721.9 418.5,725.5 417.6,727.8 414.7,731.7 417.8,737.9 420.0,738.5 421.3,741.6 425.6,737.5 430.6,737.9 433.9,739.2 434.0,742.5 432.8,743.2 433.5,750.4 429.8,754.3 428.4,753.6 425.0,755.5 421.6,755.7 420.3,752.3 420.7,745.7 418.4,746.0 415.4,747.4 416.4,751.8 413.3,753.9 411.0,753.3 409.6,750.7 407.4,749.7 409.2,746.9 407.2,742.0 404.6,737.3 403.9,734.0 406.3,731.5 406.7,728.2 409.0,727.3 409.5,723.9 411.4,721.5 414.4,720.9ZM507.2,707.1 508.9,708.5 511.0,708.2 512.1,710.3 509.8,712.1 509.0,716.0 512.8,720.8 511.8,722.4 512.4,725.5 511.5,727.7 509.1,729.2 511.2,731.4 513.7,729.0 514.7,732.4 509.7,736.4 514.3,743.5 510.6,743.2 510.6,740.6 508.5,741.3 506.4,740.4 505.6,743.4 506.5,744.5 502.2,747.8 504.0,750.8 505.8,750.4 507.6,751.6 500.5,752.4 501.6,754.3 498.9,756.9 495.4,754.7 498.1,753.2 498.4,751.9 495.0,751.1 493.4,747.5 491.0,746.1 490.4,744.1 495.2,743.2 495.9,742.1 496.1,737.7 495.1,734.5 491.1,737.4 487.8,741.2 486.0,737.5 483.7,736.5 482.6,731.1 485.4,726.9 487.7,726.2 489.1,724.2 491.5,726.5 495.7,725.6 497.5,727.5 499.1,727.5 497.4,722.3 496.0,720.9 500.1,718.5 503.2,718.5 503.6,716.0 500.2,715.0 501.4,711.7 503.3,710.3 504.0,714.8 505.7,712.0 507.2,707.1ZM470.6,623.1 471.9,623.7 477.8,621.3 479.5,619.1 484.1,619.5 486.5,619.0 487.0,613.7 489.0,612.6 490.3,617.1 490.2,621.2 492.8,622.5 495.9,626.7 498.5,627.6 504.6,625.0 508.5,625.5 509.9,627.9 512.5,627.6 516.7,629.4 519.8,629.7 521.5,626.5 525.4,625.1 527.7,625.2 529.9,621.6 534.6,619.1 537.6,619.6 542.9,623.6 545.4,621.7 547.5,622.5 548.1,624.6 547.4,627.0 544.5,629.3 541.6,630.5 544.4,635.1 547.7,635.7 557.6,640.2 558.0,642.4 561.5,646.9 564.0,649.0 566.0,649.4 568.2,648.3 571.0,652.8 569.0,655.9 567.9,659.9 565.6,661.3 562.6,659.4 560.1,662.2 558.2,667.5 555.5,668.4 553.7,670.3 552.1,669.5 550.9,671.8 546.5,672.8 544.7,678.5 536.0,681.2 531.3,681.5 529.7,683.3 531.0,686.2 529.2,688.4 526.5,689.7 520.6,689.7 521.6,692.1 525.1,693.9 526.3,697.2 524.0,698.4 521.6,699.8 518.9,697.9 513.5,699.5 509.9,697.6 508.2,690.9 505.2,693.8 501.8,691.0 499.3,691.7 497.0,687.7 496.1,682.1 493.5,685.8 497.8,693.4 498.1,697.7 500.4,699.7 502.0,703.0 498.2,704.9 495.1,705.4 493.0,702.8 493.2,700.7 489.9,696.5 488.1,698.7 484.5,697.3 482.1,698.6 481.3,702.5 478.8,702.4 477.3,704.9 475.4,703.9 471.7,705.8 472.8,707.8 479.4,705.4 479.7,702.7 483.9,703.5 482.5,707.0 486.2,710.9 483.3,714.1 481.5,714.8 478.7,713.9 478.8,718.5 477.8,719.3 478.1,723.0 476.5,728.5 477.8,731.0 480.1,725.4 482.2,729.5 480.7,731.1 480.2,735.5 476.8,737.5 479.0,738.5 479.0,742.0 478.3,745.4 477.1,747.5 474.8,747.9 472.8,743.9 471.3,743.1 471.6,740.2 466.9,738.2 469.2,736.6 471.2,738.5 471.4,734.8 473.3,733.0 471.1,730.4 469.7,732.1 464.8,730.0 462.0,727.3 463.2,726.4 468.8,726.4 467.7,722.9 466.2,721.1 462.2,722.4 462.3,725.9 460.2,727.0 458.1,725.8 458.6,722.7 455.3,721.3 449.9,722.3 450.9,724.2 450.0,725.8 450.7,728.5 447.7,728.4 441.1,727.0 435.8,724.2 433.3,723.5 430.3,719.4 432.8,716.2 431.3,712.8 432.6,710.6 429.8,708.1 427.7,709.5 428.8,711.8 428.6,714.1 425.5,714.6 424.7,716.2 422.1,714.7 420.6,716.4 418.7,714.0 418.2,711.0 415.3,717.3 415.4,719.1 411.9,720.8 407.4,720.4 401.3,721.8 399.0,717.0 400.5,714.7 401.6,710.4 399.8,708.6 399.4,705.6 396.0,703.9 395.7,701.5 393.5,701.0 390.6,697.8 390.7,693.9 382.0,685.3 381.6,678.1 380.6,674.4 378.9,673.5 376.8,667.5 378.5,667.1 381.9,664.1 382.1,662.4 380.7,659.2 384.2,653.4 386.8,651.7 387.4,647.1 384.7,646.8 383.7,645.0 383.8,642.6 385.7,641.5 382.6,635.8 382.3,634.4 378.4,631.4 378.0,629.8 380.7,626.9 380.9,623.7 382.8,622.0 381.8,618.5 382.8,615.5 384.0,614.4 384.7,610.2 386.7,608.5 386.7,601.3 391.3,596.9 393.6,595.7 396.7,588.9 399.8,589.5 401.7,587.7 404.1,587.4 406.7,585.0 407.9,585.4 409.2,582.1 413.5,578.4 413.1,581.6 414.1,582.5 416.8,581.8 418.5,583.8 418.7,587.1 420.9,586.3 423.3,587.8 425.0,586.8 426.4,589.7 428.2,591.0 430.5,590.0 432.8,591.0 435.1,589.3 441.4,592.0 441.1,594.7 442.0,596.8 444.8,597.3 446.2,600.8 448.9,602.0 450.6,606.6 450.6,612.3 448.0,613.9 446.2,613.9 446.1,616.8 448.6,616.2 450.5,618.3 454.6,618.7 455.6,616.5 457.6,618.4 459.7,617.1 462.9,616.6 468.7,618.5 470.6,623.1Z"}, {"n": "경상북도", "d": "M598.2,617.2 593.8,615.3 586.9,613.0 580.8,617.6 575.8,616.7 575.1,615.0 576.1,611.2 575.0,609.8 572.7,609.5 569.5,606.8 564.0,607.8 562.2,606.4 561.0,608.2 555.5,609.7 553.2,612.8 553.0,616.0 553.8,618.8 550.6,617.3 545.4,621.7 542.9,623.6 537.6,619.6 534.6,619.1 529.9,621.6 527.7,625.2 525.4,625.1 521.5,626.5 519.8,629.7 516.7,629.4 512.5,627.6 509.9,627.9 508.5,625.5 504.6,625.0 498.5,627.6 495.9,626.7 492.8,622.5 490.2,621.2 490.3,617.1 489.0,612.6 491.1,607.2 495.3,604.2 499.7,604.5 498.9,606.2 500.4,609.5 502.2,609.1 505.3,607.0 507.6,606.8 508.6,605.2 509.0,601.5 507.4,596.8 511.5,594.4 510.6,591.4 515.6,586.9 517.0,582.9 516.2,578.4 514.1,576.4 514.9,574.1 514.1,572.3 515.0,570.1 513.2,568.1 512.6,565.1 508.4,563.7 499.8,564.9 496.5,569.0 492.5,570.2 489.1,569.4 490.0,574.7 488.6,578.0 485.0,581.1 483.0,581.3 482.0,579.6 483.0,575.3 478.9,575.4 476.2,577.4 474.4,582.2 472.3,585.7 472.9,587.9 476.7,587.7 481.2,589.2 483.2,591.3 482.2,594.0 476.4,593.9 474.9,595.8 472.4,600.7 473.2,603.3 477.9,606.3 478.0,609.5 476.2,611.0 469.3,608.9 468.3,609.6 468.8,612.8 471.9,616.6 474.4,618.5 472.3,622.9 470.6,623.1 468.7,618.5 462.9,616.6 459.7,617.1 457.6,618.4 455.6,616.5 454.6,618.7 450.5,618.3 448.6,616.2 446.1,616.8 446.2,613.9 448.0,613.9 450.6,612.3 450.6,606.6 448.9,602.0 446.2,600.8 444.8,597.3 442.0,596.8 441.1,594.7 441.4,592.0 435.1,589.3 432.8,591.0 430.5,590.0 428.2,591.0 426.4,589.7 425.0,586.8 423.3,587.8 420.9,586.3 418.7,587.1 418.5,583.8 416.8,581.8 414.1,582.5 413.1,581.6 413.5,578.4 412.8,576.5 415.9,574.5 414.3,568.0 412.1,566.3 412.2,562.5 415.3,560.1 416.9,557.9 419.2,558.4 422.2,555.8 421.8,551.9 422.8,548.5 425.2,546.9 426.2,543.3 423.9,538.2 425.1,536.4 428.3,535.1 431.3,537.3 433.0,536.3 432.7,534.2 430.3,530.5 432.3,528.1 428.0,525.8 424.6,527.0 422.9,529.0 420.7,528.1 418.6,524.9 414.0,522.9 412.5,525.4 409.2,525.3 408.0,520.3 409.3,517.2 412.7,515.1 413.9,513.3 411.7,506.1 412.9,503.8 411.7,501.5 412.8,498.0 412.6,495.1 415.7,491.1 415.0,488.7 411.8,486.7 411.8,484.2 410.4,482.2 405.9,481.8 402.8,478.8 405.9,475.7 409.0,475.7 408.8,472.7 410.5,472.4 411.9,469.4 413.7,473.2 418.7,474.9 419.5,470.1 418.7,468.0 413.4,464.1 418.7,463.8 418.7,461.9 420.6,460.2 422.2,457.4 425.2,460.3 427.1,460.4 429.4,459.1 432.4,461.6 435.2,461.8 434.9,459.7 430.6,455.9 433.3,449.2 433.7,445.8 436.7,447.6 439.4,447.3 440.0,445.4 443.3,443.1 446.3,445.2 452.6,446.0 452.0,441.0 454.4,441.1 455.4,437.4 460.2,439.8 461.8,443.1 464.7,445.9 466.3,445.7 470.1,448.1 471.9,446.1 476.5,446.5 479.9,440.9 479.7,438.7 476.9,436.9 478.8,433.2 479.0,429.3 481.1,428.4 481.5,426.5 487.5,422.2 487.6,420.7 491.1,419.8 494.3,416.4 493.6,414.1 495.8,412.3 501.3,413.0 503.9,409.1 508.2,410.9 509.6,412.7 513.6,412.8 515.7,414.5 516.8,413.5 515.7,410.3 517.2,409.3 519.6,405.8 522.4,407.3 524.5,407.2 526.9,411.1 530.3,412.1 532.7,412.1 535.8,405.2 538.5,404.7 540.3,407.3 543.0,406.3 552.7,408.8 554.0,405.0 556.3,403.9 561.7,406.7 568.1,412.7 572.5,412.2 571.7,407.9 574.5,404.6 576.5,403.7 577.2,401.5 579.8,401.9 581.0,399.8 585.2,397.3 588.1,397.2 590.1,401.0 589.9,404.0 592.9,407.3 595.5,409.3 594.1,410.9 593.5,415.2 594.6,417.8 593.4,421.7 594.7,425.9 594.8,433.9 594.2,435.1 595.8,441.1 599.1,445.9 599.8,449.9 601.7,452.8 600.4,454.3 601.5,458.0 600.9,459.4 601.3,463.1 600.0,464.9 596.7,467.3 593.8,474.3 593.6,478.4 595.0,482.1 597.1,484.7 597.8,491.8 596.4,494.8 596.8,497.7 596.6,502.8 595.3,506.2 591.8,512.0 589.9,516.9 590.3,518.3 589.4,523.4 590.1,525.4 589.1,528.4 590.6,530.5 590.5,534.6 589.1,535.4 589.6,537.9 591.5,539.4 592.3,541.6 592.0,546.0 597.1,551.1 594.5,552.8 594.7,554.6 590.1,557.0 589.5,558.5 590.4,561.5 594.3,564.0 595.8,566.3 598.5,567.1 601.1,563.9 604.5,562.1 604.6,560.4 608.1,557.4 609.7,553.3 612.4,554.6 614.0,562.9 613.5,564.7 610.8,567.2 610.6,570.6 608.2,575.2 606.4,576.6 607.4,579.8 606.5,584.6 607.4,585.9 605.3,591.8 605.8,592.9 603.2,597.2 603.8,599.5 602.5,605.7 601.0,609.5 601.3,612.0 598.2,617.2Z"}, {"n": "전라남도", "d": "M300.3,862.0 300.8,864.6 298.7,864.7 297.8,862.7 300.3,862.0ZM343.2,850.8 344.1,858.2 341.8,855.1 341.8,852.6 343.2,850.8ZM83.1,845.7 85.1,846.1 86.3,848.7 89.2,852.3 87.9,853.3 85.6,852.6 85.3,850.9 83.1,850.0 83.1,845.7ZM255.2,833.7 256.8,835.0 259.3,835.0 258.5,838.9 255.0,841.5 252.3,842.3 249.9,839.9 251.2,835.1 254.1,833.2 255.2,833.7ZM268.4,831.4 270.9,832.8 269.3,836.1 270.7,839.6 268.6,843.7 265.2,841.2 264.4,838.7 266.8,835.4 265.1,833.7 267.1,830.6 268.4,831.4ZM280.5,829.0 281.3,832.1 278.9,832.4 280.5,829.0ZM295.7,828.3 299.6,834.4 298.5,837.4 294.7,837.9 290.4,834.5 293.4,829.1 295.7,828.3ZM257.4,825.6 260.7,826.7 263.0,828.3 264.1,830.3 262.3,831.2 263.1,833.5 259.6,834.8 256.5,833.8 255.0,832.3 257.1,827.9 257.4,825.6ZM338.8,823.2 339.5,826.7 338.9,829.1 335.3,828.1 336.0,825.3 338.8,823.2ZM263.2,823.3 264.4,825.0 260.3,825.6 261.7,823.4 263.2,823.3ZM195.0,813.2 196.7,815.3 199.7,814.8 201.4,819.3 199.0,818.6 196.7,819.8 195.9,818.4 193.5,818.4 192.7,815.5 195.0,813.2ZM306.8,810.0 310.3,811.2 308.8,813.9 305.1,815.8 303.4,814.1 303.4,811.6 306.8,810.0ZM193.8,810.0 196.6,811.2 194.7,812.7 193.8,810.0ZM289.5,808.1 290.5,809.3 293.0,808.5 294.2,810.4 296.4,811.3 294.7,814.4 292.8,813.7 290.2,816.2 288.6,812.5 285.9,812.1 284.7,813.3 282.5,811.9 283.4,809.0 285.1,811.0 287.0,808.8 289.5,808.1ZM312.6,804.8 314.9,807.0 319.2,807.4 319.9,810.8 318.2,810.6 314.4,811.7 309.3,807.4 309.7,804.7 312.6,804.8ZM271.2,800.9 273.2,801.5 276.8,804.8 276.4,806.8 278.7,812.8 281.3,814.1 280.1,817.1 276.8,817.9 275.1,816.4 272.3,817.0 270.3,813.8 267.0,811.0 265.7,803.9 266.8,802.3 271.2,800.9ZM301.9,799.4 302.6,801.0 300.6,805.6 298.7,807.8 292.3,805.3 293.3,802.0 294.9,800.7 297.1,800.9 300.3,802.6 301.9,799.4ZM337.6,799.2 339.4,800.8 340.6,804.1 338.1,803.3 338.4,800.7 337.6,799.2ZM288.9,795.1 290.3,797.0 292.7,802.7 289.1,803.7 283.8,804.1 281.6,808.0 280.7,807.1 281.9,804.0 279.5,803.2 280.5,800.3 283.5,796.3 285.0,796.6 288.9,795.1ZM314.1,792.8 316.3,793.7 317.4,796.9 316.4,800.6 312.8,797.8 312.3,794.0 314.1,792.8ZM403.8,792.3 404.4,794.5 404.0,798.9 401.4,798.6 402.8,793.6 403.8,792.3ZM363.3,790.7 367.9,792.1 368.4,791.1 372.0,794.2 371.8,797.0 366.7,799.5 366.6,796.4 363.5,795.3 362.2,793.1 363.3,790.7ZM334.9,787.6 336.3,790.2 333.7,796.5 330.8,796.8 328.3,796.1 325.7,796.9 323.2,796.6 320.1,791.5 323.2,788.1 324.7,790.4 327.0,789.6 330.7,787.3 332.1,788.3 334.9,787.6ZM197.1,787.0 198.7,789.3 195.0,792.9 194.8,789.4 197.1,787.0ZM324.6,783.8 323.9,785.7 320.0,785.2 322.0,783.3 324.6,783.8ZM362.7,779.8 365.1,781.2 363.1,785.0 366.6,785.4 367.8,787.3 365.4,789.0 362.0,789.7 361.0,787.0 362.7,786.1 361.4,784.0 359.8,783.7 362.7,779.8ZM396.1,778.8 398.0,778.8 398.6,781.4 400.8,783.7 402.7,787.5 399.7,788.4 399.2,787.1 394.3,784.2 392.9,780.8 396.1,778.8ZM386.3,774.0 388.9,776.4 386.5,778.8 384.1,775.5 386.3,774.0ZM219.9,773.4 226.2,776.1 226.5,778.8 230.1,779.7 235.4,785.9 234.2,791.5 232.6,793.0 233.4,794.9 230.1,798.9 227.4,800.5 224.8,800.0 223.9,802.0 221.6,801.6 221.3,804.4 219.0,804.4 214.0,807.4 210.7,808.2 206.1,807.2 206.1,805.0 203.8,804.0 203.1,802.0 200.7,798.5 202.3,795.1 207.4,790.1 210.6,788.8 211.3,786.3 213.6,785.4 216.9,781.3 220.4,781.1 221.1,779.4 218.7,776.4 219.9,773.4ZM373.0,769.0 375.3,769.9 373.4,772.4 371.2,771.3 373.0,769.0ZM173.2,767.4 173.8,771.2 171.6,772.3 169.7,771.7 169.0,769.7 173.2,767.4ZM198.3,766.6 200.1,769.8 202.4,771.0 203.4,773.4 201.6,775.7 202.3,778.4 200.3,778.5 199.7,780.5 195.9,782.2 195.7,776.9 197.9,777.5 199.7,775.0 197.7,770.4 195.9,770.6 196.0,767.6 198.3,766.6ZM196.0,763.1 196.3,765.8 194.6,769.6 196.9,771.4 197.9,774.2 196.7,776.6 192.5,777.1 191.5,771.1 191.4,767.2 193.6,766.5 193.6,764.9 196.0,763.1ZM207.7,760.9 212.0,762.6 212.8,767.1 209.4,769.5 205.4,768.9 203.0,765.0 204.1,762.4 207.7,760.9ZM200.1,759.4 200.4,761.7 199.6,765.4 197.7,763.7 197.9,759.4 200.1,759.4ZM118.7,757.5 115.8,762.1 114.6,760.8 118.7,757.5ZM213.3,756.2 213.5,759.6 211.6,761.1 209.2,760.0 209.1,758.1 213.3,756.2ZM124.2,757.0 127.0,758.1 124.9,760.0 124.6,762.6 122.5,763.2 122.8,765.4 121.0,766.2 120.9,768.5 118.4,767.7 117.4,765.5 119.0,760.5 120.8,757.3 124.2,757.0ZM97.0,755.4 97.2,757.8 96.0,760.0 92.8,761.2 95.7,756.4 97.0,755.4ZM397.0,752.1 401.4,754.6 402.1,756.8 400.3,759.9 402.5,762.9 403.1,767.4 402.2,770.2 403.8,773.3 401.4,774.0 397.2,772.9 392.5,768.4 394.2,766.3 394.0,763.6 397.0,761.5 398.2,758.7 398.1,755.3 397.0,752.1ZM186.5,752.7 187.4,754.0 192.0,755.6 191.2,759.4 188.8,760.3 188.0,762.4 186.2,763.5 180.2,760.4 180.2,755.6 183.3,755.1 185.6,751.6 186.5,752.7ZM199.8,745.5 201.7,746.6 204.9,746.0 206.6,748.5 209.5,748.5 213.1,752.4 213.4,754.2 210.7,757.0 207.4,759.1 204.4,759.7 203.1,757.7 199.0,755.9 198.2,754.6 198.8,750.2 199.7,749.3 198.2,746.5 199.8,745.5ZM228.7,744.3 228.0,748.4 226.4,747.6 226.6,745.4 228.7,744.3ZM189.9,741.7 190.1,748.3 187.5,749.4 183.3,749.4 184.4,752.1 183.4,754.0 180.6,755.0 177.7,753.3 177.1,747.5 179.4,745.8 182.7,745.9 186.3,743.6 187.1,741.9 189.9,741.7ZM229.1,740.1 230.1,742.5 227.3,743.3 227.7,740.5 229.1,740.1ZM210.4,741.9 210.9,748.0 206.3,747.9 204.8,745.4 202.0,745.7 202.0,743.5 205.9,742.4 208.7,739.0 210.4,741.9ZM383.4,735.2 381.1,733.8 383.4,732.0 385.0,733.9 383.4,735.2ZM203.8,730.2 206.5,731.3 208.1,735.7 203.7,738.6 204.5,742.0 202.1,742.9 201.2,740.8 197.1,735.1 199.9,733.6 202.4,734.9 203.8,730.2ZM393.3,727.8 396.7,729.0 396.8,731.7 393.4,732.4 390.3,729.9 393.3,727.8ZM225.3,724.4 227.1,726.3 230.0,726.3 230.8,728.5 228.7,729.1 228.6,733.4 232.4,733.0 234.1,735.4 232.5,740.2 229.4,739.6 230.3,736.7 229.8,735.3 222.9,734.2 220.4,736.5 217.1,735.1 218.8,733.7 221.5,733.7 223.5,732.5 226.0,728.6 223.4,726.1 225.3,724.4ZM217.4,722.1 220.3,723.2 217.9,726.3 216.2,724.1 217.4,722.1ZM197.6,722.4 201.1,724.3 202.5,727.5 201.5,731.3 200.3,733.0 196.2,734.5 189.9,732.8 188.9,731.0 191.8,725.7 193.9,726.3 195.0,724.8 197.1,724.7 197.6,722.4ZM395.6,720.8 395.8,723.0 399.0,723.0 401.3,725.4 401.2,729.7 398.4,728.7 398.3,726.8 391.8,725.8 394.2,720.6 395.6,720.8ZM398.4,718.8 399.4,722.7 396.6,722.6 396.1,720.1 398.4,718.8ZM215.6,715.0 217.5,715.9 215.4,722.3 213.2,725.5 212.4,720.9 214.0,716.3 215.6,715.0ZM219.7,712.0 221.2,712.1 222.2,716.5 219.7,716.0 219.7,712.0ZM206.0,709.0 208.4,709.1 210.6,710.8 212.4,715.0 210.9,720.9 208.9,722.1 204.8,720.2 206.2,717.8 206.0,712.8 203.9,713.6 201.8,712.8 203.9,710.2 206.0,709.0ZM207.6,704.4 210.2,704.7 214.0,707.3 213.4,709.3 207.8,708.0 206.0,705.4 207.6,704.4ZM209.4,691.8 207.4,692.8 205.4,695.9 204.5,698.8 204.2,704.0 200.9,705.3 198.8,704.2 195.9,704.0 195.1,700.4 195.9,697.9 200.2,696.6 204.2,691.9 209.4,691.8ZM192.7,659.4 195.0,662.5 192.1,662.7 192.7,659.4ZM376.8,667.5 378.9,673.5 380.6,674.4 381.6,678.1 382.0,685.3 390.7,693.9 390.6,697.8 393.5,701.0 395.7,701.5 396.0,703.9 399.4,705.6 399.8,708.6 401.6,710.4 400.5,714.7 398.9,716.2 398.4,718.0 394.6,719.8 391.3,723.1 390.2,725.5 384.2,729.7 381.5,725.3 378.3,724.9 381.1,728.8 378.2,731.4 380.7,735.1 384.5,737.9 386.7,735.9 387.7,737.0 391.1,733.7 395.3,734.3 398.6,732.9 400.1,733.6 399.5,740.5 397.8,744.7 396.6,745.9 397.7,747.8 397.2,751.8 391.7,754.1 389.1,751.1 386.3,748.9 384.1,754.9 382.3,756.9 382.2,759.0 384.2,765.1 381.9,766.0 378.2,764.2 375.9,765.4 373.7,762.6 373.6,758.7 375.5,753.0 376.9,752.2 378.3,748.6 377.0,748.0 374.4,741.4 370.4,740.9 372.1,737.7 370.3,735.0 369.3,730.9 367.9,731.4 364.4,735.8 355.9,738.7 358.2,740.7 355.2,742.9 354.2,745.5 355.9,747.2 355.5,748.8 352.6,751.0 354.7,755.4 361.9,757.9 361.6,761.3 365.0,761.2 364.5,763.8 366.1,764.2 368.3,773.0 366.0,775.0 362.5,774.2 361.1,775.3 357.2,773.3 355.1,774.6 356.7,777.6 359.7,778.8 358.5,782.0 355.9,785.9 353.3,786.2 353.0,788.6 347.5,790.4 348.5,794.6 346.5,795.2 342.4,789.9 340.1,789.2 341.9,786.9 338.9,783.7 333.3,783.5 331.5,781.8 328.5,783.3 324.5,783.1 323.0,782.3 321.7,779.6 321.9,777.8 325.5,774.2 328.8,772.5 328.9,767.8 332.1,764.7 333.0,767.6 335.4,765.4 336.0,760.1 338.1,755.6 341.4,754.2 342.3,757.4 341.5,761.1 345.7,762.2 346.0,759.7 347.9,755.9 346.8,749.4 344.4,749.8 343.1,752.6 340.5,751.1 339.4,752.4 336.7,747.2 333.2,751.6 331.9,756.2 329.8,758.3 325.1,758.0 323.6,756.8 321.2,760.5 316.6,762.6 314.8,765.6 307.8,769.7 309.6,771.0 307.7,772.7 306.4,776.2 307.0,780.7 305.2,780.2 303.6,782.0 305.3,784.1 304.0,786.3 305.7,788.4 303.1,790.9 301.0,794.2 299.7,793.5 293.9,792.9 295.1,797.0 290.8,794.3 287.1,794.1 283.7,791.5 283.9,788.2 283.2,784.6 283.8,781.8 284.0,776.2 281.5,771.4 280.8,777.2 281.1,778.5 280.0,782.7 279.9,787.5 277.8,788.3 278.7,790.7 276.3,794.6 272.7,795.4 270.8,797.4 267.3,798.1 263.3,801.0 263.6,807.4 261.6,809.1 261.6,812.4 259.5,813.1 256.2,812.8 254.6,815.5 251.4,816.2 250.8,813.1 252.5,810.9 251.7,807.0 247.1,807.3 247.1,803.9 248.8,802.8 248.2,800.7 251.3,799.1 250.3,797.3 248.1,796.1 246.6,797.3 244.4,793.9 245.5,792.1 244.1,790.0 246.0,785.5 244.6,781.8 241.3,780.0 241.1,778.4 237.7,780.1 235.1,777.3 233.1,777.6 229.7,775.8 227.4,776.7 226.4,773.2 223.2,772.4 224.0,767.4 222.2,766.9 221.3,763.0 220.4,762.4 220.7,758.0 222.6,755.3 222.7,752.9 224.0,748.5 225.7,748.0 229.9,751.5 231.7,756.6 230.4,757.8 230.7,760.9 233.8,765.9 234.8,769.2 241.6,773.3 240.9,769.8 234.4,765.4 232.6,760.6 230.9,759.1 233.8,757.3 236.2,752.5 233.6,751.5 235.2,749.3 235.1,747.3 243.3,744.9 242.4,742.5 237.7,744.9 233.8,745.2 233.0,743.6 234.0,740.4 236.1,737.0 238.3,734.8 236.9,732.2 237.7,730.6 236.3,729.1 238.1,726.0 236.5,724.7 236.0,720.8 236.8,718.6 235.0,717.2 233.6,723.6 230.8,725.5 229.2,724.8 228.2,721.3 225.1,718.1 226.4,715.0 229.6,717.3 232.7,714.9 230.9,712.6 236.3,709.3 235.3,706.0 231.8,707.3 230.9,702.6 229.0,699.9 225.8,706.0 224.7,704.2 221.0,705.1 222.6,707.4 220.5,711.1 217.0,709.5 218.0,706.5 216.5,704.5 212.2,704.5 209.3,703.1 210.0,697.7 212.8,696.4 217.7,698.5 219.2,696.8 220.7,692.1 222.4,691.5 228.6,693.2 231.0,690.8 231.0,696.0 229.8,699.5 233.7,702.5 237.1,701.7 238.3,703.6 237.4,708.1 242.4,704.8 243.7,702.2 242.3,700.6 244.6,699.5 242.9,697.4 239.8,697.2 237.9,693.1 233.1,688.4 230.5,684.6 226.5,686.8 225.4,679.5 227.0,675.5 228.5,675.8 228.5,670.6 232.6,670.4 234.9,668.0 235.0,664.6 237.3,658.6 238.2,652.7 240.1,649.9 243.1,649.7 246.8,650.6 248.0,652.4 247.2,656.2 251.7,661.5 251.5,665.0 253.0,667.7 255.4,666.8 260.2,668.0 258.9,665.3 261.6,663.6 264.1,665.7 266.5,665.9 269.1,661.3 272.9,661.5 273.5,659.3 275.3,659.3 276.7,657.6 276.5,654.9 279.1,650.7 278.7,646.7 280.6,644.4 286.4,644.0 287.9,641.4 290.8,644.4 292.9,645.1 297.2,648.1 296.4,649.3 297.7,651.7 300.2,653.3 300.5,654.8 304.1,654.9 305.8,653.6 305.0,650.1 310.0,645.6 312.6,644.5 312.9,648.8 314.2,649.5 313.4,654.3 312.1,655.6 314.0,657.5 315.2,656.4 316.8,659.1 316.2,663.5 314.6,663.0 314.0,666.2 315.8,666.3 322.2,668.9 325.8,666.6 328.4,664.1 332.2,666.5 333.9,666.5 334.8,663.4 339.3,667.1 342.6,666.7 344.6,668.4 350.6,665.7 354.0,668.3 359.5,660.1 364.3,659.0 367.8,660.2 371.2,663.4 376.8,667.5ZM297.5,674.9 295.4,676.6 293.6,676.2 289.5,679.1 285.5,680.8 279.6,678.5 280.6,675.6 277.3,675.9 275.3,679.6 275.1,681.8 273.3,682.4 271.5,681.3 270.4,684.5 268.2,684.7 269.6,688.0 267.6,688.8 267.3,695.2 270.4,697.4 271.5,696.5 277.8,697.3 280.3,699.6 282.3,705.2 284.3,704.0 287.1,705.2 291.4,701.5 293.3,702.0 299.3,699.7 300.5,702.0 302.8,702.2 304.5,699.8 307.0,699.1 309.6,694.7 309.4,690.2 310.9,688.4 308.7,685.3 305.6,685.5 300.5,677.6 300.3,676.0 297.5,674.9ZM240.2,751.3 237.3,751.3 236.1,754.2 243.8,756.2 243.6,759.0 246.0,763.1 246.9,760.1 248.7,762.2 254.4,763.7 254.0,759.8 252.7,756.1 249.2,751.9 245.9,751.4 244.6,752.8 241.7,752.6 240.2,751.3Z"}, {"n": "전라북도", "d": "M226.2,621.5 227.3,622.6 226.2,625.2 224.4,625.9 221.3,628.9 219.6,626.6 222.1,626.2 222.8,624.1 224.7,624.0 226.2,621.5ZM383.9,555.8 385.9,557.6 386.5,560.0 389.5,556.8 390.9,557.6 392.0,561.0 394.9,561.1 401.7,563.8 403.2,562.0 409.4,560.1 412.2,562.5 412.1,566.3 414.3,568.0 415.9,574.5 412.8,576.5 413.5,578.4 409.2,582.1 407.9,585.4 406.7,585.0 404.1,587.4 401.7,587.7 399.8,589.5 396.7,588.9 393.6,595.7 391.3,596.9 386.7,601.3 386.7,608.5 384.7,610.2 384.0,614.4 382.8,615.5 381.8,618.5 382.8,622.0 380.9,623.7 380.7,626.9 378.0,629.8 378.4,631.4 382.3,634.4 382.6,635.8 385.7,641.5 383.8,642.6 383.7,645.0 384.7,646.8 387.4,647.1 386.8,651.7 384.2,653.4 380.7,659.2 382.1,662.4 381.9,664.1 378.5,667.1 376.8,667.5 371.2,663.4 367.8,660.2 364.3,659.0 359.5,660.1 354.0,668.3 350.6,665.7 344.6,668.4 342.6,666.7 339.3,667.1 334.8,663.4 333.9,666.5 332.2,666.5 328.4,664.1 325.8,666.6 322.2,668.9 315.8,666.3 314.0,666.2 314.6,663.0 316.2,663.5 316.8,659.1 315.2,656.4 314.0,657.5 312.1,655.6 313.4,654.3 314.2,649.5 312.9,648.8 312.6,644.5 310.0,645.6 305.0,650.1 305.8,653.6 304.1,654.9 300.5,654.8 300.2,653.3 297.7,651.7 296.4,649.3 297.2,648.1 292.9,645.1 290.8,644.4 287.9,641.4 286.4,644.0 280.6,644.4 278.7,646.7 279.1,650.7 276.5,654.9 276.7,657.6 275.3,659.3 273.5,659.3 272.9,661.5 269.1,661.3 266.5,665.9 264.1,665.7 261.6,663.6 258.9,665.3 260.2,668.0 255.4,666.8 253.0,667.7 251.5,665.0 251.7,661.5 247.2,656.2 248.0,652.4 246.8,650.6 243.1,649.7 241.0,648.5 242.5,646.2 247.4,636.6 251.6,634.5 254.3,635.4 256.7,633.3 261.5,633.1 263.1,631.0 263.2,629.1 266.8,629.2 268.8,631.3 269.6,627.6 265.4,625.7 263.2,626.9 258.2,626.1 254.2,626.5 252.7,627.7 248.4,626.8 245.5,624.1 245.2,619.7 247.5,616.5 249.4,616.3 253.2,611.8 256.5,610.2 257.7,610.7 261.4,607.1 264.4,602.9 263.9,596.9 266.3,595.6 272.9,595.4 276.3,596.1 281.3,598.6 282.1,595.1 276.9,592.5 272.9,589.4 272.1,587.7 276.7,585.5 283.4,585.7 284.7,584.5 284.9,581.5 283.0,580.2 281.3,582.2 277.3,581.8 276.0,582.7 272.9,581.5 270.2,581.3 269.2,583.0 263.0,582.6 262.4,578.1 262.9,574.3 260.6,573.6 252.7,574.6 251.8,570.1 257.5,569.4 266.2,569.0 269.0,568.2 270.7,566.0 276.0,566.6 277.1,565.7 278.8,562.4 281.9,561.2 286.0,560.9 288.3,558.9 292.3,556.9 293.7,552.4 293.5,549.2 295.7,545.1 299.4,545.4 303.4,542.8 307.3,544.5 308.9,543.9 311.3,545.8 314.4,544.9 315.7,552.1 318.1,554.4 324.3,555.6 324.7,553.1 328.4,553.5 329.7,552.0 332.1,553.2 332.7,551.1 337.6,551.9 338.2,549.2 340.8,550.0 343.3,549.2 344.7,547.3 348.5,546.7 350.5,549.9 351.1,552.7 351.2,558.0 352.8,560.8 355.9,564.7 358.9,562.0 361.1,564.8 362.4,568.2 363.9,567.7 366.1,569.1 368.3,568.7 371.6,567.0 372.4,564.1 372.1,561.0 378.4,562.2 379.5,564.0 381.6,564.7 383.1,559.9 381.7,559.7 382.3,556.0 383.9,555.8Z"}, {"n": "충청남도", "d": "M232.5,513.6 232.8,517.4 230.5,516.7 232.5,513.6ZM241.4,509.1 244.5,513.7 237.1,511.8 235.8,509.8 241.4,509.1ZM230.6,506.3 230.3,510.1 228.5,508.7 230.6,506.3ZM232.9,475.7 235.7,476.6 237.4,480.2 236.4,484.9 237.1,489.5 240.7,497.9 241.7,504.3 239.7,506.3 238.3,505.0 235.3,504.4 234.1,505.5 230.1,501.3 228.8,497.0 229.7,493.6 228.2,483.7 226.9,482.2 226.9,479.8 230.4,476.3 232.9,475.7ZM240.8,409.2 243.5,410.7 240.3,412.3 240.8,409.2ZM297.7,432.7 307.9,428.2 312.2,429.3 315.7,427.6 317.2,427.8 321.9,422.8 323.9,423.8 325.5,422.9 331.0,425.7 332.4,425.8 334.5,429.0 337.3,430.9 340.4,431.5 342.8,434.3 344.9,435.6 344.7,438.9 348.3,440.1 347.9,443.6 350.6,444.0 353.6,446.1 356.0,448.8 355.2,450.5 357.2,452.2 357.2,454.4 355.4,455.9 354.3,454.1 348.3,455.1 348.8,458.1 346.9,458.1 344.9,459.8 344.9,462.1 342.3,464.2 337.8,463.6 332.6,459.2 327.8,457.9 324.3,461.9 325.4,464.1 327.5,464.0 327.9,466.0 326.8,468.0 327.1,472.3 326.9,476.7 330.0,478.2 331.3,480.4 331.4,482.8 328.9,487.0 330.0,489.0 328.7,490.5 332.7,498.3 332.3,500.8 335.2,503.7 339.0,505.8 341.9,504.9 341.7,510.7 340.5,512.7 341.3,514.5 339.2,517.7 339.1,522.3 338.0,524.2 341.7,526.8 341.9,531.2 345.8,533.3 346.8,536.0 348.8,538.0 350.2,534.7 351.6,533.5 351.1,527.0 352.6,525.8 354.5,526.9 354.2,529.0 355.9,531.6 356.8,534.5 360.9,537.3 363.9,534.2 363.8,533.0 366.8,530.8 369.8,530.4 371.3,529.2 373.4,530.6 377.0,531.6 379.2,533.9 378.6,537.1 379.6,542.1 378.3,546.2 381.6,550.4 381.6,552.1 383.9,555.8 382.3,556.0 381.7,559.7 383.1,559.9 381.6,564.7 379.5,564.0 378.4,562.2 372.1,561.0 372.4,564.1 371.6,567.0 368.3,568.7 366.1,569.1 363.9,567.7 362.4,568.2 361.1,564.8 358.9,562.0 355.9,564.7 352.8,560.8 351.2,558.0 351.1,552.7 350.5,549.9 348.5,546.7 344.7,547.3 343.3,549.2 340.8,550.0 338.2,549.2 337.6,551.9 332.7,551.1 332.1,553.2 329.7,552.0 328.4,553.5 324.7,553.1 324.3,555.6 318.1,554.4 315.7,552.1 314.4,544.9 311.3,545.8 308.9,543.9 307.3,544.5 303.4,542.8 299.4,545.4 295.7,545.1 293.5,549.2 293.7,552.4 292.3,556.9 288.3,558.9 286.0,560.9 281.9,561.2 278.8,562.4 277.1,565.7 268.3,564.2 269.2,561.2 266.4,557.7 265.0,557.6 265.1,552.2 261.9,549.8 258.4,545.5 256.4,546.8 253.8,544.1 250.8,543.6 252.2,538.6 254.4,536.9 252.8,533.3 252.9,530.6 254.9,527.1 252.6,522.2 251.4,521.6 249.7,518.1 255.5,514.6 250.4,509.9 247.0,509.5 247.9,505.2 249.0,503.0 247.3,499.2 246.2,491.8 247.5,490.0 244.9,486.6 243.1,479.7 243.6,478.1 246.5,476.7 246.3,475.0 244.2,473.7 245.6,469.6 244.8,468.1 242.5,467.7 242.7,471.1 240.3,477.5 238.8,477.2 236.9,474.9 233.3,473.6 232.9,467.4 230.5,467.5 231.3,471.8 232.3,473.7 228.1,478.1 224.8,480.0 223.6,478.2 223.9,474.9 225.3,473.2 224.0,468.2 221.3,466.7 221.1,463.3 222.4,462.1 222.2,459.1 220.2,460.3 217.3,463.9 215.3,464.0 213.6,466.6 210.7,466.1 205.6,467.5 205.6,464.6 207.6,464.8 207.5,462.3 210.5,460.1 214.8,462.0 216.4,459.6 214.2,459.0 212.1,455.1 209.7,454.4 207.6,455.4 208.2,458.4 206.3,460.1 204.7,458.9 206.0,456.9 202.2,452.1 205.5,451.9 207.0,449.8 208.9,444.3 207.4,442.4 209.5,441.2 210.9,442.9 213.1,440.9 212.5,438.2 214.9,433.4 219.6,431.8 218.8,435.1 216.3,436.3 218.9,438.7 220.1,436.5 222.1,435.9 223.8,433.0 224.9,429.1 223.8,424.0 226.7,422.6 227.3,425.4 226.0,426.9 225.9,430.2 228.1,432.6 228.1,434.6 225.0,441.8 227.7,442.4 223.4,445.5 225.4,446.9 230.2,445.5 228.2,442.6 228.6,439.8 230.7,441.0 233.2,440.7 234.1,438.7 233.2,436.9 237.0,434.5 238.7,432.3 235.2,427.0 229.7,424.6 230.2,422.4 228.7,419.7 234.6,417.0 240.6,416.5 243.5,417.8 246.7,423.3 247.8,421.3 243.9,415.0 249.1,409.1 251.7,410.0 252.8,412.3 260.9,416.3 265.9,419.0 273.5,418.8 275.2,419.7 282.5,422.2 282.5,423.5 285.1,429.8 286.3,429.7 286.8,433.9 288.0,435.4 288.6,439.0 290.5,436.8 294.4,435.2 298.1,434.8 297.7,432.7Z"}, {"n": "충청북도", "d": "M503.9,409.1 501.3,413.0 495.8,412.3 493.6,414.1 494.3,416.4 491.1,419.8 487.6,420.7 487.5,422.2 481.5,426.5 481.1,428.4 479.0,429.3 478.8,433.2 476.9,436.9 479.7,438.7 479.9,440.9 476.5,446.5 471.9,446.1 470.1,448.1 466.3,445.7 464.7,445.9 461.8,443.1 460.2,439.8 455.4,437.4 454.4,441.1 452.0,441.0 452.6,446.0 446.3,445.2 443.3,443.1 440.0,445.4 439.4,447.3 436.7,447.6 433.7,445.8 433.3,449.2 430.6,455.9 434.9,459.7 435.2,461.8 432.4,461.6 429.4,459.1 427.1,460.4 425.2,460.3 422.2,457.4 420.6,460.2 418.7,461.9 418.7,463.8 413.4,464.1 418.7,468.0 419.5,470.1 418.7,474.9 413.7,473.2 411.9,469.4 410.5,472.4 408.8,472.7 409.0,475.7 405.9,475.7 402.8,478.8 405.9,481.8 410.4,482.2 411.8,484.2 411.8,486.7 415.0,488.7 415.7,491.1 412.6,495.1 412.8,498.0 411.7,501.5 412.9,503.8 411.7,506.1 413.9,513.3 412.7,515.1 409.3,517.2 408.0,520.3 409.2,525.3 412.5,525.4 414.0,522.9 418.6,524.9 420.7,528.1 422.9,529.0 424.6,527.0 428.0,525.8 432.3,528.1 430.3,530.5 432.7,534.2 433.0,536.3 431.3,537.3 428.3,535.1 425.1,536.4 423.9,538.2 426.2,543.3 425.2,546.9 422.8,548.5 421.8,551.9 422.2,555.8 419.2,558.4 416.9,557.9 415.3,560.1 412.2,562.5 409.4,560.1 403.2,562.0 401.7,563.8 394.9,561.1 392.0,561.0 390.9,557.6 389.5,556.8 386.5,560.0 385.9,557.6 383.9,555.8 381.6,552.1 381.6,550.4 378.3,546.2 379.6,542.1 378.6,537.1 379.2,533.9 377.0,531.6 373.4,530.6 371.3,529.2 369.8,530.4 366.8,530.8 366.0,527.7 367.3,523.7 367.8,516.8 370.8,511.5 370.5,508.9 374.1,507.2 372.6,503.9 369.5,503.7 367.9,505.8 366.3,502.2 367.9,499.7 365.2,498.5 362.1,499.6 360.1,498.7 356.1,498.8 356.3,494.7 355.3,493.5 356.6,493.0 356.8,488.8 356.0,486.2 353.8,486.1 352.5,483.4 348.3,483.0 346.9,480.4 344.9,480.0 344.1,475.3 341.5,472.4 342.4,469.6 344.0,469.0 344.9,465.6 342.3,464.2 344.9,462.1 344.9,459.8 346.9,458.1 348.8,458.1 348.3,455.1 354.3,454.1 355.4,455.9 357.2,454.4 357.2,452.2 355.2,450.5 356.0,448.8 353.6,446.1 350.6,444.0 347.9,443.6 348.3,440.1 344.7,438.9 344.9,435.6 342.8,434.3 345.0,429.2 349.1,426.9 349.8,425.7 353.2,425.9 356.0,423.5 354.0,421.0 355.1,419.0 359.3,418.4 362.6,415.7 362.6,412.3 366.0,410.7 367.5,411.7 369.5,410.2 373.9,412.2 375.5,411.8 375.4,409.5 379.5,406.1 383.1,404.6 383.9,398.0 389.7,398.9 393.4,391.7 394.4,391.8 395.6,387.8 396.9,386.8 396.5,387.8 397.6,392.8 399.3,395.6 401.8,397.5 404.8,397.2 410.4,395.7 411.7,394.5 415.1,396.4 417.5,394.4 419.3,391.0 417.4,385.5 420.6,382.4 425.0,380.7 429.0,382.8 429.1,384.4 431.4,387.0 430.3,389.0 431.4,390.9 436.1,390.2 439.9,388.2 441.6,386.2 445.1,387.0 447.2,386.5 447.3,384.5 450.5,382.1 452.8,383.4 453.8,385.2 456.6,385.2 458.6,388.1 464.0,385.9 466.2,387.0 465.3,389.7 459.4,393.4 458.0,395.1 459.1,397.1 461.4,398.4 465.8,396.6 466.6,395.5 474.2,397.1 473.7,399.8 476.8,402.2 482.5,402.6 484.3,401.0 487.3,402.0 487.6,403.5 490.4,405.5 493.2,405.4 496.7,407.2 501.0,407.7 503.9,409.1Z"}, {"n": "강원도", "d": "M588.1,397.2 585.2,397.3 581.0,399.8 579.8,401.9 577.2,401.5 576.5,403.7 574.5,404.6 571.7,407.9 572.5,412.2 568.1,412.7 561.7,406.7 556.3,403.9 554.0,405.0 552.7,408.8 543.0,406.3 540.3,407.3 538.5,404.7 535.8,405.2 532.7,412.1 530.3,412.1 526.9,411.1 524.5,407.2 522.4,407.3 519.6,405.8 517.2,409.3 515.7,410.3 516.8,413.5 515.7,414.5 513.6,412.8 509.6,412.7 508.2,410.9 503.9,409.1 501.0,407.7 496.7,407.2 493.2,405.4 490.4,405.5 487.6,403.5 487.3,402.0 484.3,401.0 482.5,402.6 476.8,402.2 473.7,399.8 474.2,397.1 466.6,395.5 465.8,396.6 461.4,398.4 459.1,397.1 458.0,395.1 459.4,393.4 465.3,389.7 466.2,387.0 464.0,385.9 458.6,388.1 456.6,385.2 453.8,385.2 452.8,383.4 450.5,382.1 447.3,384.5 447.2,386.5 445.1,387.0 441.6,386.2 439.9,388.2 436.1,390.2 431.4,390.9 430.3,389.0 431.4,387.0 429.1,384.4 429.0,382.8 425.0,380.7 420.6,382.4 417.4,385.5 419.3,391.0 417.5,394.4 415.1,396.4 411.7,394.5 410.4,395.7 404.8,397.2 401.8,397.5 399.3,395.6 397.6,392.8 396.5,387.8 396.9,386.8 397.0,382.3 398.2,380.8 397.7,374.9 399.4,373.4 398.3,370.2 398.3,364.7 400.4,364.1 400.5,361.5 402.5,356.3 403.6,355.6 402.6,350.6 400.1,346.4 400.0,344.3 403.8,340.0 408.1,339.4 408.9,337.3 404.6,335.7 402.2,332.6 399.1,333.0 397.7,331.6 392.2,332.5 390.9,330.4 385.8,327.2 382.7,324.2 379.7,322.9 377.0,325.6 374.6,326.3 372.0,324.1 373.9,321.4 373.5,317.9 375.0,312.6 372.4,312.9 368.5,311.2 372.9,306.9 370.2,302.3 371.8,299.7 370.6,297.6 371.5,294.9 375.0,292.9 377.6,289.9 379.6,290.0 381.5,285.4 381.1,280.5 379.8,278.2 372.9,276.3 373.3,274.8 372.3,271.5 367.8,271.7 364.3,270.7 362.6,269.2 361.0,262.9 361.3,261.2 360.6,255.7 359.4,254.7 357.3,256.6 356.2,255.0 353.9,254.8 346.5,257.6 345.3,254.5 342.0,254.5 341.1,251.4 342.5,249.2 342.7,245.6 340.5,244.9 338.7,247.6 334.9,250.0 331.0,248.0 329.7,244.4 328.2,242.2 328.5,240.1 327.7,237.4 326.0,235.9 323.9,237.4 321.5,236.0 322.0,232.6 321.4,228.6 324.7,226.0 325.4,223.2 327.3,222.4 330.0,224.9 331.8,224.7 337.3,221.8 339.1,222.8 343.3,223.4 345.2,225.0 348.5,222.8 349.7,223.2 354.4,221.6 358.7,222.4 361.6,224.9 364.7,224.8 366.1,226.9 368.6,226.9 372.5,223.7 378.0,221.6 380.3,221.5 384.0,223.2 390.1,222.6 391.3,221.1 394.8,221.9 396.8,220.4 400.4,219.6 403.4,223.7 408.3,223.1 413.1,221.0 417.9,222.0 424.1,224.5 434.3,225.5 444.6,219.9 452.2,215.4 455.5,212.4 456.2,210.9 460.1,207.6 462.4,202.2 464.0,188.6 463.5,184.5 464.7,181.9 468.3,181.3 473.7,188.2 474.8,191.9 476.8,194.7 476.8,197.1 478.8,201.3 482.1,205.2 480.7,205.9 480.9,208.3 482.6,211.2 487.7,216.9 489.0,221.8 491.9,225.4 494.0,232.0 496.5,236.0 496.1,237.7 497.4,242.4 498.8,244.6 498.8,249.4 502.0,254.5 505.7,258.1 506.9,261.9 509.8,265.5 512.7,268.1 513.8,270.8 518.2,278.2 520.2,279.7 520.2,281.2 525.5,286.6 525.0,288.6 530.5,295.2 530.7,296.7 543.6,309.9 546.6,314.5 551.7,319.3 551.8,321.5 550.2,324.1 551.4,327.3 558.9,333.9 559.4,336.7 558.4,339.4 559.5,342.1 563.9,348.6 567.2,351.7 568.4,357.5 571.2,360.3 574.6,362.7 574.7,365.3 576.6,368.2 576.9,371.3 580.8,374.0 580.6,375.6 583.9,377.5 583.7,379.6 587.2,384.1 585.4,385.5 586.2,387.5 585.2,390.1 585.4,392.6 588.1,397.2Z"}, {"n": "경기도", "d": "M262.1,373.3 259.2,375.3 257.7,377.6 260.8,380.1 262.2,380.0 263.8,383.9 267.1,385.6 266.7,387.7 262.6,386.5 261.5,388.2 259.4,386.3 257.5,388.7 254.6,388.4 254.3,385.6 256.5,383.1 256.8,381.0 255.1,377.5 257.4,377.3 258.7,375.2 262.1,373.3ZM396.9,386.8 395.6,387.8 394.4,391.8 393.4,391.7 389.7,398.9 383.9,398.0 383.1,404.6 379.5,406.1 375.4,409.5 375.5,411.8 373.9,412.2 369.5,410.2 367.5,411.7 366.0,410.7 362.6,412.3 362.6,415.7 359.3,418.4 355.1,419.0 354.0,421.0 356.0,423.5 353.2,425.9 349.8,425.7 349.1,426.9 345.0,429.2 342.8,434.3 340.4,431.5 337.3,430.9 334.5,429.0 332.4,425.8 331.0,425.7 325.5,422.9 323.9,423.8 321.9,422.8 317.2,427.8 315.7,427.6 312.2,429.3 307.9,428.2 297.7,432.7 297.2,429.6 295.1,428.1 292.4,428.6 292.2,426.3 290.3,424.7 287.8,420.6 287.7,419.3 284.5,417.5 283.5,414.4 279.0,414.4 278.7,411.5 280.3,408.7 281.3,403.6 280.0,402.5 281.1,399.9 284.2,399.7 285.4,396.4 283.7,392.9 282.2,394.5 278.5,394.4 276.3,398.3 271.6,401.6 269.8,398.4 270.9,396.8 268.4,394.9 269.0,388.0 270.3,385.8 268.8,383.9 271.4,380.1 277.0,381.9 279.7,381.2 283.6,382.8 283.7,379.4 287.9,376.2 285.3,375.1 281.6,376.1 276.0,374.2 275.7,372.6 272.1,369.6 271.6,367.4 273.1,366.5 277.3,360.5 279.3,356.5 281.2,355.9 282.3,352.4 281.1,349.3 278.0,347.1 278.3,343.1 280.1,342.7 281.0,337.2 281.4,338.0 287.4,339.2 288.2,341.2 286.5,346.2 287.4,348.7 289.5,348.7 292.8,346.1 297.0,354.9 299.7,352.7 301.3,354.6 304.1,353.8 308.9,350.0 309.8,351.7 312.8,351.5 312.7,353.8 314.6,355.7 316.3,355.6 320.1,351.2 322.4,350.7 325.8,348.6 327.6,345.1 325.0,343.9 327.8,338.5 329.7,338.3 330.0,336.2 329.1,333.5 320.4,336.3 320.5,332.8 322.4,329.8 321.3,323.9 319.4,323.1 319.7,317.3 318.2,316.3 314.4,317.5 310.4,315.6 309.4,318.0 307.7,319.0 306.1,322.4 306.7,325.0 305.6,325.8 302.3,321.8 298.1,323.9 296.8,328.6 296.9,331.2 293.8,333.5 290.9,334.0 287.2,331.8 285.5,329.9 284.1,333.2 278.2,331.4 276.0,331.6 272.8,327.9 267.9,324.9 265.5,326.4 264.5,329.4 262.2,329.9 257.9,332.2 255.8,329.1 255.2,326.5 252.8,322.7 253.5,320.7 252.1,319.2 252.6,315.3 251.5,313.9 252.4,310.1 252.6,308.6 251.1,305.9 253.6,305.2 255.9,305.6 257.2,307.5 262.3,308.0 265.8,304.2 268.5,302.5 269.9,296.5 268.3,295.3 272.0,291.1 269.7,288.3 270.3,286.6 268.9,283.2 269.8,278.2 271.9,279.9 274.7,280.4 278.3,278.7 277.7,275.6 280.5,273.8 282.5,274.1 284.4,272.5 288.3,272.6 287.6,269.9 288.6,266.6 291.2,267.0 293.4,268.9 294.3,265.8 295.8,264.0 295.9,260.7 292.7,259.8 290.8,257.6 288.1,260.0 287.4,258.6 284.4,259.5 283.1,257.0 278.7,252.8 281.3,248.8 287.9,242.4 293.5,238.8 296.1,241.5 299.7,241.6 302.9,240.6 304.3,242.5 306.6,240.4 305.6,237.2 307.4,236.8 311.5,233.7 316.8,231.8 321.4,228.6 322.0,232.6 321.5,236.0 323.9,237.4 326.0,235.9 327.7,237.4 328.5,240.1 328.2,242.2 329.7,244.4 331.0,248.0 334.9,250.0 338.7,247.6 340.5,244.9 342.7,245.6 342.5,249.2 341.1,251.4 342.0,254.5 345.3,254.5 346.5,257.6 353.9,254.8 356.2,255.0 357.3,256.6 359.4,254.7 360.6,255.7 361.3,261.2 361.0,262.9 362.6,269.2 364.3,270.7 367.8,271.7 372.3,271.5 373.3,274.8 372.9,276.3 379.8,278.2 381.1,280.5 381.5,285.4 379.6,290.0 377.6,289.9 375.0,292.9 371.5,294.9 370.6,297.6 371.8,299.7 370.2,302.3 372.9,306.9 368.5,311.2 372.4,312.9 375.0,312.6 373.5,317.9 373.9,321.4 372.0,324.1 374.6,326.3 377.0,325.6 379.7,322.9 382.7,324.2 385.8,327.2 390.9,330.4 392.2,332.5 397.7,331.6 399.1,333.0 402.2,332.6 404.6,335.7 408.9,337.3 408.1,339.4 403.8,340.0 400.0,344.3 400.1,346.4 402.6,350.6 403.6,355.6 402.5,356.3 400.5,361.5 400.4,364.1 398.3,364.7 398.3,370.2 399.4,373.4 397.7,374.9 398.2,380.8 397.0,382.3 396.9,386.8Z"}, {"n": "세종특별자치시", "d": "M342.3,464.2 344.9,465.6 344.0,469.0 342.4,469.6 341.5,472.4 344.1,475.3 344.9,480.0 346.9,480.4 348.3,483.0 352.5,483.4 353.8,486.1 356.0,486.2 356.8,488.8 356.6,493.0 355.3,493.5 353.6,492.3 351.0,494.4 351.2,496.6 350.2,500.0 347.1,503.8 343.3,503.7 341.9,504.9 339.0,505.8 335.2,503.7 332.3,500.8 332.7,498.3 328.7,490.5 330.0,489.0 328.9,487.0 331.4,482.8 331.3,480.4 330.0,478.2 326.9,476.7 327.1,472.3 326.8,468.0 327.9,466.0 327.5,464.0 325.4,464.1 324.3,461.9 327.8,457.9 332.6,459.2 337.8,463.6 342.3,464.2Z"}, {"n": "울산광역시", "d": "M598.2,617.2 597.2,620.2 599.8,624.1 600.0,626.8 598.6,628.8 599.2,630.8 597.7,636.1 597.0,641.5 590.5,643.0 586.4,647.0 588.1,648.0 587.9,652.5 585.9,657.6 587.5,660.7 583.2,662.1 581.0,664.5 578.1,662.7 578.5,659.6 576.4,656.1 570.8,657.3 569.0,655.9 571.0,652.8 568.2,648.3 566.0,649.4 564.0,649.0 561.5,646.9 558.0,642.4 557.6,640.2 547.7,635.7 544.4,635.1 541.6,630.5 544.5,629.3 547.4,627.0 548.1,624.6 547.5,622.5 545.4,621.7 550.6,617.3 553.8,618.8 553.0,616.0 553.2,612.8 555.5,609.7 561.0,608.2 562.2,606.4 564.0,607.8 569.5,606.8 572.7,609.5 575.0,609.8 576.1,611.2 575.1,615.0 575.8,616.7 580.8,617.6 586.9,613.0 593.8,615.3 598.2,617.2Z"}, {"n": "대전광역시", "d": "M366.8,530.8 363.8,533.0 363.9,534.2 360.9,537.3 356.8,534.5 355.9,531.6 354.2,529.0 354.5,526.9 352.6,525.8 351.1,527.0 351.6,533.5 350.2,534.7 348.8,538.0 346.8,536.0 345.8,533.3 341.9,531.2 341.7,526.8 338.0,524.2 339.1,522.3 339.2,517.7 341.3,514.5 340.5,512.7 341.7,510.7 341.9,504.9 343.3,503.7 347.1,503.8 350.2,500.0 351.2,496.6 351.0,494.4 353.6,492.3 355.3,493.5 356.3,494.7 356.1,498.8 360.1,498.7 362.1,499.6 365.2,498.5 367.9,499.7 366.3,502.2 367.9,505.8 369.5,503.7 372.6,503.9 374.1,507.2 370.5,508.9 370.8,511.5 367.8,516.8 367.3,523.7 366.0,527.7 366.8,530.8Z"}, {"n": "광주광역시", "d": "M297.5,674.9 300.3,676.0 300.5,677.6 305.6,685.5 308.7,685.3 310.9,688.4 309.4,690.2 309.6,694.7 307.0,699.1 304.5,699.8 302.8,702.2 300.5,702.0 299.3,699.7 293.3,702.0 291.4,701.5 287.1,705.2 284.3,704.0 282.3,705.2 280.3,699.6 277.8,697.3 271.5,696.5 270.4,697.4 267.3,695.2 267.6,688.8 269.6,688.0 268.2,684.7 270.4,684.5 271.5,681.3 273.3,682.4 275.1,681.8 275.3,679.6 277.3,675.9 280.6,675.6 279.6,678.5 285.5,680.8 289.5,679.1 293.6,676.2 295.4,676.6 297.5,674.9Z"}, {"n": "인천광역시", "d": "M199.6,402.8 200.7,404.8 199.0,406.4 197.3,404.6 199.6,402.8ZM201.7,391.2 203.5,393.6 201.3,394.2 201.7,391.2ZM224.2,378.7 227.7,380.0 226.2,381.5 223.6,379.9 224.2,378.7ZM202.9,378.5 204.3,380.8 207.3,383.6 209.2,384.1 207.0,387.2 204.1,387.9 203.5,386.0 201.0,384.9 200.8,382.3 202.9,378.5ZM245.9,376.4 248.1,377.1 249.5,380.7 247.2,381.9 244.4,385.5 241.2,384.2 242.0,378.6 245.9,376.4ZM238.9,358.2 242.4,362.0 241.7,364.2 239.1,364.8 237.5,359.7 238.9,358.2ZM258.6,345.0 259.4,346.7 257.3,348.1 254.4,348.4 250.2,350.2 248.9,352.8 242.5,356.8 239.8,356.7 239.4,355.1 237.0,353.1 234.2,352.9 232.3,350.0 234.4,349.3 241.3,344.6 245.2,345.2 247.3,344.5 249.2,340.5 252.5,341.1 257.1,343.0 258.6,345.0ZM244.8,338.6 246.3,339.6 245.5,343.5 241.2,341.4 244.8,338.6ZM226.7,336.3 232.9,340.6 229.0,341.1 229.1,339.1 226.7,336.3ZM284.1,333.2 281.0,337.2 280.1,342.7 278.3,343.1 278.0,347.1 281.1,349.3 282.3,352.4 281.2,355.9 279.3,356.5 277.3,360.5 276.5,361.7 268.4,368.2 263.2,368.3 262.6,363.7 260.9,362.1 260.9,355.7 260.4,350.5 261.7,345.6 261.5,341.1 261.9,337.2 260.4,336.4 257.9,332.2 262.2,329.9 264.5,329.4 265.5,326.4 267.9,324.9 272.8,327.9 276.0,331.6 278.2,331.4 284.1,333.2ZM217.8,322.1 220.2,322.5 219.3,325.9 216.9,323.3 217.8,322.1ZM156.6,318.7 156.0,320.7 152.7,322.6 152.8,318.5 156.6,318.7ZM213.3,317.3 215.2,320.6 214.4,322.2 211.2,320.2 213.3,317.3ZM229.1,308.4 228.1,313.4 231.2,315.9 234.2,316.4 234.8,320.5 230.8,324.0 228.7,324.4 228.9,321.3 227.7,318.4 223.9,316.3 222.1,314.5 223.9,313.1 224.4,309.3 229.1,308.4ZM221.6,298.7 224.9,300.4 229.0,300.3 229.9,301.2 227.7,304.8 224.8,306.3 222.3,305.4 219.5,306.1 217.0,307.9 214.7,305.7 216.5,302.4 216.6,300.2 218.2,298.6 221.6,298.7ZM252.4,310.1 251.5,313.9 252.6,315.3 252.1,319.2 253.5,320.7 252.8,322.7 253.0,324.8 255.0,329.7 252.2,331.0 251.3,333.5 249.4,331.9 247.0,332.9 246.2,330.8 241.7,331.5 238.0,331.3 234.9,329.0 234.2,325.6 238.1,323.0 236.0,317.2 231.9,314.9 230.8,312.7 230.6,308.6 232.2,307.1 231.5,302.2 234.2,300.2 236.8,297.3 241.9,296.4 245.2,300.3 250.3,303.5 250.8,306.4 252.4,310.1ZM37.3,294.1 39.0,294.2 38.9,298.6 37.9,300.0 34.5,300.2 34.0,297.8 37.3,294.1ZM34.8,274.3 37.1,273.9 40.0,274.8 40.1,278.4 37.4,279.8 36.0,283.9 29.0,282.9 26.0,277.4 26.4,275.0 29.2,276.1 34.8,274.3Z"}, {"n": "대구광역시", "d": "M489.0,612.6 487.0,613.7 486.5,619.0 484.1,619.5 479.5,619.1 477.8,621.3 471.9,623.7 470.6,623.1 472.3,622.9 474.4,618.5 471.9,616.6 468.8,612.8 468.3,609.6 469.3,608.9 476.2,611.0 478.0,609.5 477.9,606.3 473.2,603.3 472.4,600.7 474.9,595.8 476.4,593.9 482.2,594.0 483.2,591.3 481.2,589.2 476.7,587.7 472.9,587.9 472.3,585.7 474.4,582.2 476.2,577.4 478.9,575.4 483.0,575.3 482.0,579.6 483.0,581.3 485.0,581.1 488.6,578.0 490.0,574.7 489.1,569.4 492.5,570.2 496.5,569.0 499.8,564.9 508.4,563.7 512.6,565.1 513.2,568.1 515.0,570.1 514.1,572.3 514.9,574.1 514.1,576.4 516.2,578.4 517.0,582.9 515.6,586.9 510.6,591.4 511.5,594.4 507.4,596.8 509.0,601.5 508.6,605.2 507.6,606.8 505.3,607.0 502.2,609.1 500.4,609.5 498.9,606.2 499.7,604.5 495.3,604.2 491.1,607.2 489.0,612.6Z"}, {"n": "부산광역시", "d": "M581.0,664.5 576.4,666.0 575.8,671.6 573.8,674.1 575.0,676.7 572.6,681.4 571.6,685.6 568.5,686.7 568.0,689.3 561.2,690.4 559.3,693.3 560.1,696.8 559.5,698.3 556.2,698.4 553.0,697.1 552.7,694.9 550.9,694.8 549.8,697.1 553.1,698.9 554.5,702.5 556.4,704.1 554.8,705.6 549.1,700.5 547.6,703.8 545.2,705.9 542.9,705.9 541.1,708.1 539.2,701.5 535.7,700.3 534.6,701.3 525.5,701.2 527.3,705.4 527.2,708.0 525.6,711.1 522.0,709.9 522.8,707.1 521.0,705.0 523.8,704.0 525.0,702.3 524.0,698.4 526.3,697.2 525.1,693.9 521.6,692.1 520.6,689.7 526.5,689.7 529.2,688.4 531.0,686.2 529.7,683.3 531.3,681.5 536.0,681.2 544.7,678.5 546.5,672.8 550.9,671.8 552.1,669.5 553.7,670.3 555.5,668.4 558.2,667.5 560.1,662.2 562.6,659.4 565.6,661.3 567.9,659.9 569.0,655.9 570.8,657.3 576.4,656.1 578.5,659.6 578.1,662.7 581.0,664.5Z"}, {"n": "서울특별시", "d": "M281.0,337.2 284.1,333.2 285.5,329.9 287.2,331.8 290.9,334.0 293.8,333.5 296.9,331.2 296.8,328.6 298.1,323.9 302.3,321.8 305.6,325.8 306.7,325.0 306.1,322.4 307.7,319.0 309.4,318.0 310.4,315.6 314.4,317.5 318.2,316.3 319.7,317.3 319.4,323.1 321.3,323.9 322.4,329.8 320.5,332.8 320.4,336.3 329.1,333.5 330.0,336.2 329.7,338.3 327.8,338.5 325.0,343.9 327.6,345.1 325.8,348.6 322.4,350.7 320.1,351.2 316.3,355.6 314.6,355.7 312.7,353.8 312.8,351.5 309.8,351.7 308.9,350.0 304.1,353.8 301.3,354.6 299.7,352.7 297.0,354.9 292.8,346.1 289.5,348.7 287.4,348.7 286.5,346.2 288.2,341.2 287.4,339.2 281.4,338.0 281.0,337.2Z"}];
+const RECAP_REGS = ["수도권", "강원", "충청·전라", "경상", "제주"];
+const RECAP_REG_OF_SIDO = {
+  서울: "수도권", 인천: "수도권", 경기: "수도권", 강원: "강원",
+  충북: "충청·전라", 충남: "충청·전라", 대전: "충청·전라", 세종: "충청·전라", 전북: "충청·전라", 전남: "충청·전라", 광주: "충청·전라",
+  경북: "경상", 경남: "경상", 대구: "경상", 울산: "경상", 부산: "경상", 제주: "제주",
+};
+// 리캡 지도(viewBox 640×1138) 좌표 = 위경도의 선형 투영 (x=ax·lon+bx, y=ay·lat+by).
+// 시드 장소들은 시트에 정확한 x·y 를 함께 저장하고, 새로 추가하는 장소만 이 식으로 계산한다.
+const RECAP_GEO = { ax: 115.923, bx: -14413.9, ay: -147.843, by: 5886.0 };
+
+function recapShortName(name) {
+  let s = String(name || "").trim();
+  for (const suf of ["특별자치시", "특별자치도", "특별시", "광역시"]) {
+    if (s.length > suf.length + 1 && s.endsWith(suf)) return s.slice(0, -suf.length);
+  }
+  if (s.length > 1 && /[시군구도]$/.test(s)) return s.slice(0, -1);
+  return s;
+}
+function recapXYFromLatLon(lat, lon) {
+  return {
+    x: Math.round((RECAP_GEO.ax * lon + RECAP_GEO.bx) * 10) / 10,
+    y: Math.round((RECAP_GEO.ay * lat + RECAP_GEO.by) * 10) / 10,
+  };
+}
+function recapLatLonFromXY(x, y) {
+  return { lon: (x - RECAP_GEO.bx) / RECAP_GEO.ax, lat: (y - RECAP_GEO.by) / RECAP_GEO.ay };
+}
+function recapPlaceFromRegion(region) {
+  const { lat, lon } = svgToLatLon(region.cx, region.cy);
+  const { x, y } = recapXYFromLatLon(lat, lon);
+  const sidoFull = region.sidoFull || state.data.sidoFull[region.sido] || "";
+  const full = region.name === sidoFull ? sidoFull : `${sidoFull} ${region.name}`;
+  return {
+    full, short: recapShortName(region.name), prov: region.sido, region: RECAP_REG_OF_SIDO[region.sido] || "수도권",
+    x, y, days: 0, lab: 0, dx: x > 470 ? -8 : 8, dy: 4, an: x > 470 ? "end" : "start", origin: false,
+  };
+}
+
+/* ── 리캡 재생 엔진(자기완결) — 앱 화면과 공유용 단일 HTML 에서 똑같이 쓴다 ── */
+function recapBoot(root, payload, opts) {
+  opts = opts || {};
+  const NS = "http://www.w3.org/2000/svg";
+  const REGC = { "수도권": "#5fd0ff", "강원": "#7cf7c4", "충청·전라": "#b79cff", "경상": "#ffb266", "제주": "#ff7ab6" };
+  const REGS = ["수도권", "강원", "충청·전라", "경상", "제주"];
+  const PL = payload.places || {};
+  const TR = (payload.trips || []).filter((t) => t && t.p && t.p.length);
+  const YR = payload.years || {};
+  const O = payload.origin || { short: "", x: 0, y: 0 };
+  const PROVS = payload.provs || [];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const q = (sel) => root.querySelector(sel);
+  const qa = (sel) => Array.prototype.slice.call(root.querySelectorAll(sel));
+  const S = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+  const nfmt = (v) => Number(v || 0).toLocaleString("ko-KR");
+
+  // ── 연도·통계(여행 기록에서 자동 집계; recap_years 는 기록 확인일·사진 총수만 보충) ──
+  // 연도 목록 = 여행 기록의 연도 ∪ recap_years 탭의 연도 (여행이 0회인 해도 칩·비교표에 남긴다)
+  const yearSet = {};
+  TR.forEach((t) => { const y = String(t.s || "").slice(0, 4); if (/^\d{4}$/.test(y)) yearSet[y] = 1; });
+  Object.keys(YR).forEach((y) => { if (/^\d{4}$/.test(y)) yearSet[y] = 1; });
+  const yearKeys = Object.keys(yearSet).sort();
+  const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  function daysInYear(y) { return isLeap(+y) ? 366 : 365; }
+  function spanForYear(y) {
+    const now = new Date();
+    if (+y === now.getFullYear()) {
+      return Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(+y, 0, 1)) / 864e5) + 1;
+    }
+    return daysInYear(y);
+  }
+  function uniqueDays(ts) {
+    const set = new Set();
+    for (const t of ts) {
+      let d = new Date(String(t.s) + "T00:00:00Z");
+      const end = new Date(String(t.e || t.s) + "T00:00:00Z");
+      let guard = 0;
+      while (d <= end && guard++ < 800) { set.add(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+    }
+    return set.size;
+  }
+  function statsFor(year) {
+    const ts = year === "all" ? TR.slice() : TR.filter((t) => String(t.s).slice(0, 4) === String(year));
+    const ys = year === "all" ? yearKeys.slice() : [String(year)];
+    let km = 0, sk = 0, photos = 0, legs = 0, dwl = 0, span = 0, far = 0, cap = 0;
+    const byReg = {};
+    REGS.forEach((r) => (byReg[r] = 0));
+    const placeSet = new Set();
+    let longest = null;
+    for (const t of ts) {
+      km += +t.km || 0; sk += +t.sk || 0;
+      legs += t.p.length + 1;
+      const r = REGS.indexOf(t.r) >= 0 ? t.r : "수도권";
+      byReg[r] = (byReg[r] || 0) + 1;
+      if (r === "수도권") cap++; else far++;
+      t.p.forEach((k) => placeSet.add(k));
+      if (!longest || (+t.km || 0) > (+longest.km || 0)) longest = t;
+    }
+    for (const y of ys) {
+      const sup = YR[y] || {};
+      const yts = TR.filter((t) => String(t.s).slice(0, 4) === y);
+      span += +sup.span > 0 ? +sup.span : spanForYear(y);
+      dwl += +sup.dwl > 0 ? +sup.dwl : uniqueDays(yts);
+      photos += +sup.photos > 0 ? +sup.photos : yts.reduce((a, t) => a + (+t.ph || 0), 0);
+    }
+    return { trips: ts.length, km: Math.round(km * 10) / 10, sk: Math.round(sk * 10) / 10, places: placeSet.size, legs, dwl, span, photos, far, cap, byReg, longest, ts };
+  }
+  function fmtRange(t) {
+    const a = new Date(String(t.s) + "T00:00:00"), b = new Date(String(t.e || t.s) + "T00:00:00");
+    if (t.d === 1 || t.s === t.e) return (a.getMonth() + 1) + "월 " + a.getDate() + "일";
+    if (a.getMonth() === b.getMonth()) return (a.getMonth() + 1) + "월 " + a.getDate() + "–" + b.getDate() + "일";
+    return (a.getMonth() + 1) + "월 " + a.getDate() + "일–" + (b.getMonth() + 1) + "월 " + b.getDate() + "일";
+  }
+  const placeShort = (k) => (PL[k] && PL[k].short) || k;
+  const placeReg = (k) => (PL[k] && PL[k].reg) || "수도권";
+
+  // ── 화면 뼈대 ──
+  root.innerHTML =
+    '<div class="rc-toolbar">' +
+      '<button type="button" class="rc-btn rc-primary" data-rc="play" aria-pressed="true">⏸ 일시정지</button>' +
+      '<div class="rc-seg rc-speed" data-rc="speedSeg" role="group" aria-label="재생 배속">' +
+        '<span class="rc-seglab">배속</span>' +
+        '<button type="button" data-speed="0.5" aria-pressed="false">0.5x</button>' +
+        '<button type="button" data-speed="1" class="on" aria-pressed="true">1x</button>' +
+        '<button type="button" data-speed="2" aria-pressed="false">2x</button>' +
+        '<button type="button" data-speed="4" aria-pressed="false">4x</button>' +
+      '</div>' +
+      '<div class="rc-seg rc-loopseg" data-rc="loopSeg" role="group" aria-label="재생이 끝난 뒤">' +
+        '<button type="button" data-loop="1" class="on" aria-pressed="true" title="재생이 끝나면 처음부터 다시 재생">🔁 반복</button>' +
+        '<button type="button" data-loop="0" aria-pressed="false" title="재생이 끝나면 마지막 화면에서 멈춤">⏹ 1회</button>' +
+      '</div>' +
+      '<div class="rc-seg rc-yearseg" data-rc="yearSeg" role="group" aria-label="연도 선택"></div>' +
+    '</div>' +
+    '<div class="rc-mapwrap">' +
+      '<div class="rc-stage" data-rc="stage">' +
+        '<svg class="rc-map" data-rc="svg" viewBox="0 0 640 1138" preserveAspectRatio="xMidYMid meet" role="img" aria-label="여행 동선 지도">' +
+          '<defs>' +
+            '<filter id="rcGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+            '<filter id="rcGlowStrong" x="-140%" y="-140%" width="380%" height="380%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+          '</defs>' +
+          '<g class="rc-land" data-rc="land"></g><g data-rc="arc"></g><g data-rc="dot"></g><g data-rc="label"></g><g data-rc="head"></g><g data-rc="origin"></g>' +
+        '</svg>' +
+        '<div class="rc-frame" data-rc="frame">' +
+          '<div class="rc-stage-head"><h2 data-rc="title">Recap</h2><p>우리가족 여행기록</p></div>' +
+          '<div class="rc-stage-chip" data-rc="chip">—</div>' +
+          '<div class="rc-ticker"><div class="rc-tk-date" data-rc="tkDate">—</div><div class="rc-tk-route" data-rc="tkRoute">—</div></div>' +
+          '<button type="button" class="rc-sound" data-rc="sound" aria-label="소리 켜기/끄기">🔇 <span>소리 OFF</span></button>' +
+          '<div class="rc-prog"><i data-rc="prog"></i></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="rc-legend">' +
+      '<span><i style="background:#5fd0ff;box-shadow:0 0 8px #5fd0ff"></i>수도권</span>' +
+      '<span><i style="background:#7cf7c4;box-shadow:0 0 8px #7cf7c4"></i>강원</span>' +
+      '<span><i style="background:#b79cff;box-shadow:0 0 8px #b79cff"></i>충청·전라</span>' +
+      '<span><i style="background:#ffb266;box-shadow:0 0 8px #ffb266"></i>경상</span>' +
+      '<span><i style="background:#ff7ab6;box-shadow:0 0 8px #ff7ab6"></i>제주</span>' +
+      '<span><i style="background:#e9c27a;box-shadow:0 0 8px #e9c27a"></i>출발 거점' + (O.short ? " · " + esc(O.short) : "") + '</span>' +
+    '</div>' +
+    '<div class="rc-dash" data-rc="dash"></div>';
+
+  const stage = q("[data-rc=stage]"), frame = q("[data-rc=frame]");
+  const L = { arc: q("[data-rc=arc]"), dot: q("[data-rc=dot]"), label: q("[data-rc=label]"), head: q("[data-rc=head]"), origin: q("[data-rc=origin]"), land: q("[data-rc=land]") };
+  const titleEl = q("[data-rc=title]"), chipEl = q("[data-rc=chip]"), tkDate = q("[data-rc=tkDate]"), tkRoute = q("[data-rc=tkRoute]"), progEl = q("[data-rc=prog]"), playBtn = q("[data-rc=play]");
+  for (const p of PROVS) { const path = S("path", { d: p.d }); path.setAttribute("aria-hidden", "true"); L.land.appendChild(path); }
+
+  // ── 거점 ──
+  L.origin.appendChild(S("circle", { cx: O.x, cy: O.y, r: 17, fill: "none", stroke: "rgba(233,194,122,.28)", "stroke-width": .9 }));
+  L.origin.appendChild(S("circle", { cx: O.x, cy: O.y, r: 8, fill: "none", stroke: "#e9c27a", "stroke-width": 1, class: "rc-opulse" }));
+  L.origin.appendChild(S("circle", { cx: O.x, cy: O.y, r: 8, fill: "none", stroke: "#e9c27a", "stroke-width": 1, class: "rc-opulse rc-d2" }));
+  L.origin.appendChild(S("circle", { cx: O.x, cy: O.y, r: 4.2, fill: "#ffe0a0", filter: "url(#rcGlowStrong)" }));
+  if (O.short) {
+    const ot = S("text", { x: O.x + 10, y: O.y + 5, class: "rc-plabel rc-hub" });
+    ot.textContent = O.short; L.origin.appendChild(ot);
+  }
+
+  // ── 크기(--u) ──
+  function updateU() {
+    const w = (frame && frame.clientWidth) || stage.clientWidth || 1;
+    stage.style.setProperty("--u", (w / 640) + "px");
+  }
+  let ro = null;
+  if (window.ResizeObserver) { ro = new ResizeObserver(updateU); ro.observe(stage); }
+  const onResize = () => updateU();
+  window.addEventListener("resize", onResize);
+
+  // ── 아크 기하 ──
+  function arcGeom(a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    let nx = dy / d, ny = -dx / d;
+    if (d < 30) { nx = dy / d; ny = -(Math.abs(dx) + d * 0.35) / d; const nn = Math.hypot(nx, ny) || 1; nx /= nn; ny /= nn; }
+    const bend = Math.max(13, Math.min(d * 0.24, 118));
+    const cx = mx + nx * bend, cy = my + ny * bend;
+    return { d: "M" + a.x.toFixed(1) + "," + a.y.toFixed(1) + " Q" + cx.toFixed(1) + "," + cy.toFixed(1) + " " + b.x.toFixed(1) + "," + b.y.toFixed(1) };
+  }
+
+  // ── 재생 상태 ──
+  const ST = { year: "all", playing: false, sound: false, list: [], idx: 0, cur: null, legs: null, t0: 0, acc: 0, speed: 1, dur: 820, hold: 520, curDone: false, finished: false, loop: true, active: false };
+  let dots = {}, comet = null, clabel = null;
+  let rafId = 0;
+  const nowMs = () => performance.now();
+  function elapsed(now) { return ST.playing ? ST.acc + Math.max(0, now - (ST.t0 || now)) * ST.speed : ST.acc; }
+  function rebase(now) { ST.acc = elapsed(now); ST.t0 = now; }
+
+  function clearMap() {
+    L.arc.innerHTML = ""; L.dot.innerHTML = ""; L.label.innerHTML = ""; L.head.innerHTML = "";
+    dots = {}; comet = null; clabel = null;
+  }
+  function pulseAt(pos, col) {
+    const c = S("circle", { cx: pos.x, cy: pos.y, r: 6.5, fill: "none", stroke: col, "stroke-width": 1.4, class: "rc-pulse" });
+    L.head.appendChild(c); setTimeout(() => { if (c.parentNode) c.remove(); }, 1450);
+  }
+  function addDot(k) {
+    const m = PL[k]; if (!m) return;
+    if (!dots[k]) {
+      const col = REGC[m.reg] || "#5fd0ff";
+      const g = S("g", {});
+      g.appendChild(S("circle", { cx: m.x, cy: m.y, r: 3.1, fill: col, filter: "url(#rcGlow)" }));
+      L.dot.appendChild(g); dots[k] = g;
+      if (m.lab) { const tx = S("text", { x: m.x + m.dx, y: m.y + m.dy, "text-anchor": m.an || "start", class: "rc-plabel" }); tx.textContent = m.short || k; L.label.appendChild(tx); }
+    }
+    const col = REGC[m.reg] || "#5fd0ff";
+    pulseAt(m, col);
+    if (clabel) { clabel.remove(); clabel = null; }
+    if (!m.lab) {
+      clabel = S("text", { x: m.x + m.dx, y: m.y + m.dy, "text-anchor": m.an || "start", class: "rc-clabel" });
+      clabel.setAttribute("fill", col);
+      clabel.textContent = m.short || k; L.label.appendChild(clabel);
+    }
+  }
+  function updateTicker(t) {
+    const first = PL[t.p[0]] || { prov: "", short: t.p[0] || "" };
+    const head = (first.prov === first.short) ? first.short : (first.prov + " " + first.short);
+    tkDate.textContent = fmtRange(t) + " · " + head + (t.p.length > 1 ? "·" + t.p.slice(1).map(placeShort).join("·") : "");
+    const rt = (O.short ? O.short + " → " : "") + t.p.map(placeShort).join(" → ");
+    tkRoute.textContent = rt;
+    const len = rt.length;
+    tkRoute.style.fontSize = "calc(var(--u)*" + (len > 24 ? 20 : len > 17 ? 24 : len > 11 ? 28 : 33) + ")";
+    progEl.style.width = ((ST.idx + 1) / ST.list.length * 100).toFixed(1) + "%";
+  }
+
+  // ── 소리(선택) ──
+  let actx = null;
+  function ensureAudio() { if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } if (actx && actx.state === "suspended") actx.resume(); }
+  function chime(reg) {
+    if (!ST.sound || !actx) return;
+    try {
+      const base = { "수도권": [523.25, 783.99], "강원": [587.33, 880.00], "충청·전라": [493.88, 739.99], "경상": [440.00, 659.25], "제주": [659.25, 987.77] }[reg] || [523.25, 783.99];
+      const t = actx.currentTime;
+      base.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + i * 0.085);
+        g.gain.linearRampToValueAtTime(0.14, t + i * 0.085 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0006, t + i * 0.085 + 0.95);
+        o.connect(g); g.connect(actx.destination); o.start(t + i * 0.085); o.stop(t + i * 0.085 + 1.0);
+      });
+    } catch (e) {}
+  }
+
+  // ── 재생 ──
+  function beginEvent(i, now) {
+    const t = ST.list[i]; ST.cur = t; ST.t0 = now; ST.acc = 0; ST.curDone = false; ST.idx = i;
+    updateTicker(t);
+    L.arc.querySelectorAll("path").forEach((p) => { p.style.opacity = 0.28; });
+    ST.legs = []; let from = { x: O.x, y: O.y };
+    t.p.forEach((k, j) => {
+      const to = PL[k]; if (!to) return;
+      const g = arcGeom(from, to);
+      const path = S("path", { d: g.d, class: "rc-arc", stroke: REGC[t.r] || "#5fd0ff", "stroke-width": j === 0 ? 2.1 : 1.8 });
+      path.style.opacity = 0;
+      L.arc.appendChild(path);
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len; path.style.strokeDashoffset = len; path.style.opacity = 1;
+      ST.legs.push({ k, path, len, done: false });
+      from = to;
+    });
+    if (comet) { comet.remove(); comet = null; }
+    comet = S("circle", { r: 3.6, fill: "#ffffff", filter: "url(#rcGlowStrong)" });
+    comet.style.opacity = 0; L.head.appendChild(comet);
+  }
+  function step(u) {
+    const n = ST.legs.length;
+    for (let j = 0; j < n; j++) {
+      const g = ST.legs[j];
+      const p = Math.max(0, Math.min(1, u * n - j));
+      g.path.style.strokeDashoffset = g.len * (1 - p);
+      if (p >= 1 && !g.done) { g.done = true; addDot(g.k); if (j === n - 1) chime(ST.cur.r); }
+      if (comet && p > 0 && p < 1) {
+        const pt = g.path.getPointAtLength(g.len * p);
+        comet.setAttribute("cx", pt.x); comet.setAttribute("cy", pt.y); comet.style.opacity = 1;
+      }
+    }
+    if (comet && u >= 1) comet.style.opacity = 0;
+  }
+  function updatePlayBtn() {
+    playBtn.textContent = ST.playing ? "⏸ 일시정지" : (ST.finished ? "↺ 다시 재생" : "▶ 재생");
+    playBtn.setAttribute("aria-pressed", ST.playing ? "true" : "false");
+  }
+  function restart(now) {
+    clearMap(); ST.idx = 0; ST.cur = null; ST.curDone = false; ST.finished = false;
+    ST.acc = 0; ST.t0 = now; ST.playing = true;
+    if (ST.list.length) beginEvent(0, now);
+    updatePlayBtn();
+  }
+  function setYear(y) {
+    ST.year = String(y);
+    ST.list = TR.filter((t) => ST.year === "all" || String(t.s).slice(0, 4) === ST.year);
+    ST.dur = ST.year === "all" ? 400 : 820; ST.hold = ST.year === "all" ? 250 : 520;
+    clearMap(); ST.idx = 0; ST.cur = null; ST.curDone = false; ST.finished = false;
+    const firstY = yearKeys[0] || "", lastY = yearKeys[yearKeys.length - 1] || "";
+    const title = ST.year === "all" ? (firstY === lastY ? lastY + " Recap" : firstY + "–" + lastY + " Recap") : ST.year + " Recap";
+    titleEl.textContent = title;
+    titleEl.style.fontSize = "calc(var(--u)*" + (ST.year === "all" ? 40 : 46) + "px)";
+    const s = statsFor(ST.year);
+    chipEl.textContent = s.trips + "회 · " + nfmt(Math.round(s.km)) + " km";
+    tkDate.textContent = "—"; tkRoute.textContent = (O.short || "출발") + " → …"; tkRoute.style.fontSize = "calc(var(--u)*31)";
+    progEl.style.width = "0%";
+    qa("[data-rc=yearSeg] button").forEach((b) => { const on = b.dataset.year === ST.year; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    ST.playing = true; ST.t0 = nowMs();
+    if (ST.list.length) beginEvent(0, ST.t0);
+    else ST.playing = false; // 여행 0회인 해: 재생할 동선이 없다
+    updatePlayBtn();
+    schedule();
+  }
+  function loop(now) {
+    rafId = 0;
+    if (!ST.active) return;
+    if (ST.t0 == null) ST.t0 = now;
+    if (ST.playing && ST.list.length) {
+      if (!ST.cur) beginEvent(ST.idx, now);
+      else {
+        const el = ST.acc + Math.max(0, now - ST.t0) * ST.speed;
+        if (el < ST.dur) step(el / ST.dur);
+        else {
+          if (!ST.curDone) { step(1); ST.curDone = true; }
+          if (el > ST.dur + ST.hold) {
+            if (ST.idx + 1 >= ST.list.length) {
+              if (ST.loop) { clearMap(); ST.idx = 0; ST.cur = null; beginEvent(0, now); }
+              else {
+                // 1회 모드: 마지막 화면에서 정지 — 전체 동선이 그려진 상태 유지
+                ST.playing = false; ST.finished = true; ST.acc = ST.dur + ST.hold; ST.t0 = null;
+                updatePlayBtn();
+              }
+            } else beginEvent(ST.idx + 1, now);
+          }
+        }
+      }
+    }
+    if (ST.active && ST.playing) rafId = requestAnimationFrame(loop);
+  }
+  function schedule() { if (ST.active && ST.playing && !rafId) rafId = requestAnimationFrame(loop); }
+
+  // ── 버튼 바인딩 ──
+  playBtn.addEventListener("click", () => {
+    if (!ST.list.length) return;
+    const now = nowMs();
+    if (ST.playing) { ST.acc = elapsed(now); ST.playing = false; ST.t0 = null; }
+    else if (ST.finished) { ST.active || setActive(true); restart(now); }
+    else { ST.playing = true; ST.t0 = now; ST.acc = ST.acc || 0; if (!ST.cur && ST.list.length) beginEvent(ST.idx, now); }
+    updatePlayBtn(); schedule();
+  });
+  function setSpeed(v, now) {
+    if (now == null) now = nowMs();
+    if (ST.playing) rebase(now);
+    ST.speed = v;
+    qa("[data-rc=speedSeg] button").forEach((x) => {
+      const on = parseFloat(x.dataset.speed) === v;
+      x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  qa("[data-rc=speedSeg] button").forEach((b) => b.addEventListener("click", () => setSpeed(parseFloat(b.dataset.speed))));
+
+  function setLoop(loopOn, now) {
+    if (now == null) now = nowMs();
+    ST.loop = !!loopOn;
+    qa("[data-rc=loopSeg] button").forEach((x) => {
+      const on = (x.dataset.loop === "1") === ST.loop;
+      x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (ST.loop && ST.finished) { if (!ST.active) setActive(true); restart(now); schedule(); }
+  }
+  qa("[data-rc=loopSeg] button").forEach((b) => b.addEventListener("click", () => setLoop(b.dataset.loop === "1")));
+
+  const yearSeg = q("[data-rc=yearSeg]");
+  yearSeg.innerHTML = yearKeys.slice().reverse().map((y) => '<button type="button" data-year="' + esc(y) + '" aria-pressed="false">' + esc(y) + '</button>').join("") +
+    '<button type="button" data-year="all" aria-pressed="false">' + (yearKeys.length > 1 ? "전체 (" + esc(yearKeys[0]) + "–" + esc(yearKeys[yearKeys.length - 1]) + ")" : "전체") + '</button>';
+  qa("[data-rc=yearSeg] button").forEach((b) => b.addEventListener("click", () => setYear(b.dataset.year)));
+
+  const soundBtn = q("[data-rc=sound]");
+  soundBtn.addEventListener("click", () => {
+    ST.sound = !ST.sound;
+    soundBtn.classList.toggle("on", ST.sound);
+    soundBtn.innerHTML = ST.sound ? "🔊 <span>소리 ON</span>" : "🔇 <span>소리 OFF</span>";
+    if (ST.sound) { ensureAudio(); chime("수도권"); }
+  });
+
+  // ── 대시보드 (연도 수에 맞춰 자동) ──
+  function renderDash() {
+    const dash = q("[data-rc=dash]");
+    if (!yearKeys.length) { dash.innerHTML = ""; return; }
+    const years = yearKeys.slice();
+    const nYears = years.length;
+    const per = years.map((y) => ({ y, s: statsFor(y) }));
+    const all = statsFor("all");
+    const maxKm = Math.max.apply(null, per.map((p) => p.s.km).concat([1]));
+    const BAR = [["#6d4dff", "#b18cff"], ["#7ed957", "#d3f56b"], ["#ffd166", "#5ff2c8"], ["#ff8ab3", "#ffb266"], ["#5fd0ff", "#b79cff"], ["#ff7ab6", "#ffd166"], ["#7cf7c4", "#5fd0ff"]];
+    const YCOL = ["#b18cff", "#a9e85a", "#ffd166", "#ff8ab3", "#5fd0ff", "#7cf7c4", "#ffb266"];
+    const rangeLabel = years[0] === years[years.length - 1] ? years[0] : years[0] + " – " + years[years.length - 1];
+    const nLabel = nYears > 1 ? nYears + "년" : years[0] + "년";
+
+    let html = '<div class="rc-dash-head"><div class="rc-eyebrow">' + esc(rangeLabel) + '</div>' +
+      '<h3>우리가족 여행 ' + (nYears > 1 ? "연도별 비교" : years[0] + "년 정리") + '</h3>' +
+      '<p>여행 기록에서 자동 집계 · 이동거리는 시·군·구 중심 좌표 기준 직선거리 × 1.2 보정 추정치</p></div>';
+
+    // 연도별 이동거리 막대
+    html += '<div class="rc-card"><div class="rc-card-title">연도별 이동거리 <span>(보정 추정)</span> <em>단위 km</em></div>';
+    per.forEach((p, i) => {
+      const col = BAR[i % BAR.length];
+      const w = p.s.km > 0 ? Math.max(2, (p.s.km / maxKm) * 100).toFixed(1) : 0;
+      html += '<div class="rc-bar-row"><div class="rc-bar-year">' + esc(p.y) + '</div>' +
+        '<div class="rc-bar-track"><div class="rc-bar-fill" style="--w:' + w + '%;background:linear-gradient(90deg,' + col[0] + ',' + col[1] + ')"></div></div>' +
+        '<div class="rc-bar-val">' + nfmt(Math.round(p.s.km)) + '<span>km</span></div>' +
+        '<div class="rc-bar-meta">' + p.s.trips + '회 · 국내 ' + p.s.places + '곳 · 수도권 ' + p.s.cap + '회</div></div>';
+    });
+    const regTotals = REGS.map((r) => ({ r, n: all.byReg[r] || 0 })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+    html += '<div class="rc-bar-foot"><span><b>' + esc(nLabel) + ' 합계</b> ' + all.trips + '회 · ' + nfmt(Math.round(all.km)) + ' km</span>' +
+      '<span><b>권역별</b> ' + regTotals.map((x) => esc(x.r) + " " + x.n).join(" · ") + '</span></div></div>';
+
+    // 연도별 비교표
+    const rows = [
+      ["여행·외출 횟수", "회", (s) => s.trips, (s) => s.trips],
+      ["이동거리 (보정 추정)", "km", (s) => nfmt(Math.round(s.km)), (s) => s.km],
+      ["이동거리 (직선)", "km", (s) => nfmt(Math.round(s.sk)), (s) => s.sk],
+      ["국내 방문 시·군·구", "곳", (s) => s.places, (s) => s.places],
+      ["그중 타 권역 여행", "회", (s) => s.far, (s) => s.far],
+      ["수도권 근거리 외출", "회", (s) => s.cap, (s) => s.cap],
+      ["이동 구간", "구간", (s) => s.legs, (s) => s.legs],
+      ["기록 확인일", "일", (s) => s.dwl + " / " + s.span, (s) => s.dwl],
+    ];
+    html += '<div class="rc-card"><div class="rc-card-title">연도별 비교 <span>항목 · ' + years.map(esc).join(" / ") + '</span> <em>최댓값 강조</em></div>' +
+      '<div class="rc-cmp-wrap"><table class="rc-cmp"><thead><tr><th class="rc-th-item">항목</th>' + years.map((y) => '<th>' + esc(y) + '년</th>').join("") + '</tr></thead><tbody>';
+    for (const [lab, unit, fmt, val] of rows) {
+      const vals = per.map((p) => val(p.s));
+      const best = Math.max.apply(null, vals);
+      html += '<tr><th class="rc-th-item">' + esc(lab) + (unit ? '<span class="rc-u">' + esc(unit) + '</span>' : "") + '</th>';
+      per.forEach((p, i) => {
+        const hi = vals[i] === best && best > 0;
+        html += '<td' + (hi ? ' class="hi"' : "") + '>' + esc(fmt(p.s)) + '</td>';
+      });
+      html += '</tr>';
+    }
+    html += '<tr><th class="rc-th-item">해외 방문</th>' + years.map(() => '<td class="na">없음</td>').join("") + '</tr>';
+    html += '</tbody></table></div></div>';
+
+    // 핵심 3지표 (전체 기간)
+    let topPlace = null;
+    for (const k in PL) {
+      const p = PL[k]; if (p.origin) continue;
+      if (!topPlace || (+p.days || 0) > (+topPlace.days || 0)) topPlace = { k, days: +p.days || 0, short: p.short || k };
+    }
+    const lg = all.longest;
+    const lgNames = lg ? lg.p.map(placeShort).join("·") : "—";
+    html += '<div class="rc-kpis">' +
+      '<div class="rc-kpi"><div class="rc-k-num">' + all.trips + '<span>회</span></div><div class="rc-k-lab">' + esc(nLabel) + ' 총 여행·외출</div>' +
+        '<div class="rc-k-sub">타 권역 여행 ' + all.far + '회 · 수도권 외출 ' + all.cap + '회</div></div>' +
+      '<div class="rc-kpi"><div class="rc-k-num">' + nfmt(Math.round(all.km)) + '<span>km</span></div><div class="rc-k-lab">' + esc(nLabel) + ' 총 이동거리 (보정 추정)</div>' +
+        '<div class="rc-k-sub">직선 ' + nfmt(Math.round(all.sk)) + ' km · 사진 ' + nfmt(all.photos) + '장</div></div>' +
+      '<div class="rc-kpi"><div class="rc-k-num">' + (topPlace && topPlace.days > 0 ? esc(topPlace.short) + '<span>' + topPlace.days + '일</span>' : nfmt(Math.round(lg ? lg.km : 0)) + '<span>km</span>') + '</div>' +
+        '<div class="rc-k-lab">' + (topPlace && topPlace.days > 0 ? '최다 방문지 (거점 제외)' : '가장 먼 여행') + '</div>' +
+        '<div class="rc-k-sub">' + (lg ? '가장 먼 여행 · ' + esc(lgNames) + ' ' + nfmt(Math.round(lg.km)) + ' km' : "") + ' · 해외 0회</div></div>' +
+      '</div>';
+
+    // 연도별 하이라이트 (이동거리 상위 5)
+    html += '<div class="rc-hl-grid' + (nYears >= 4 ? " rc-hl-4" : "") + '">';
+    per.forEach((p, yi) => {
+      const col = YCOL[yi % YCOL.length];
+      const tops = p.s.ts.slice().sort((a, b) => (+b.km || 0) - (+a.km || 0)).slice(0, 5);
+      html += '<div class="rc-hl-card"><div class="rc-hl-yr" style="color:' + col + '">' + esc(p.y) + ' <span style="font-size:11px;color:#8ea6c8;font-family:inherit;font-style:normal">' + p.s.trips + '회 · ' + nfmt(Math.round(p.s.km)) + ' km</span></div><ul>';
+      if (!tops.length) html += '<li class="rc-hl-none">이 해에는 여행 기록이 없어요</li>';
+      tops.forEach((t, ti) => {
+        const c = REGC[t.r] || "#5fd0ff";
+        html += '<li><i style="background:' + c + ';box-shadow:0 0 8px ' + c + '"></i>' +
+          '<span class="rc-h-date">' + esc(fmtRange(t)) + '</span>' +
+          '<span class="rc-h-name">' + esc(t.p.map(placeShort).join("·")) + '</span>' +
+          '<span class="rc-h-dur">' + (t.d === 1 || t.s === t.e ? "당일" : (t.d - 1) + "박 " + t.d + "일") + '</span>' +
+          '<span class="rc-h-km">' + nfmt(Math.round(t.km)) + ' km</span>' +
+          (ti === 0 ? '<span class="rc-h-tag">최장거리</span>' : "") + '</li>';
+      });
+      html += '</ul></div>';
+    });
+    html += '</div>';
+
+    html += '<div class="rc-foot"><b>읽는 법</b> — 이동거리는 시·군·구 중심 좌표 기준 직선거리(왕복 포함) × 1.2 보정 추정치로, 실제 도로 주행거리와 다를 수 있어요. 연도별 지표는 여행 기록에서 자동으로 다시 계산되고, 새해 여행을 추가하면 그해 카드가 저절로 생겨요.</div>';
+    dash.innerHTML = html;
+  }
+
+  // ── 공유용 범위 데이터 (읽기 전용 실행에 필요한 것만; 시트·계정 정보 없음) ──
+  function scopePayload() {
+    const y = ST.year;
+    const all = y === "all" ? TR : TR.filter((t) => String(t.s).slice(0, 4) === y);
+    const used = {};
+    all.forEach((t) => t.p.forEach((k) => { if (PL[k]) used[k] = 1; }));
+    const places = {};
+    for (const k in used) {
+      const p = PL[k];
+      places[k] = { short: p.short, reg: p.reg, prov: p.prov, x: p.x, y: p.y, lab: p.lab ? 1 : 0, dx: p.dx, dy: p.dy, an: p.an, days: p.days || 0 };
+    }
+    const years = {};
+    if (y === "all") { for (const k of yearKeys) if (YR[k]) years[k] = { dwl: +YR[k].dwl || 0, span: +YR[k].span || 0, photos: +YR[k].photos || 0 }; }
+    else if (YR[y]) years[y] = { dwl: +YR[y].dwl || 0, span: +YR[y].span || 0, photos: +YR[y].photos || 0 };
+    return {
+      provs: PROVS,
+      origin: { short: O.short || "", x: O.x, y: O.y },
+      places: places,
+      trips: all.map((t) => ({ s: t.s, e: t.e, d: t.d, r: t.r, p: t.p.slice(), km: t.km, sk: t.sk, ph: t.ph })),
+      years: years,
+    };
+  }
+
+  // ── 활성/정지 ──
+  function setActive(on) {
+    if (on) {
+      if (ST.active) { schedule(); return; }
+      updateU();
+      ST.active = true; ST.t0 = nowMs(); schedule();
+    } else {
+      if (!ST.active) return;
+      if (ST.playing) { ST.acc = elapsed(nowMs()); ST.t0 = null; }
+      ST.active = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    }
+  }
+  function onVis() {
+    if (!ST.active) return;
+    if (document.hidden) { if (ST.playing) { ST.acc = elapsed(nowMs()); ST.t0 = null; } }
+    else if (ST.t0 == null) { ST.t0 = nowMs(); schedule(); }
+  }
+  document.addEventListener("visibilitychange", onVis);
+
+  const API = {
+    state: ST,
+    setYear: setYear, setSpeed: setSpeed, setLoop: setLoop, setActive: setActive,
+    getYear: () => ST.year,
+    elapsed: () => { const per = ST.dur + ST.hold; const cur = ST.playing ? elapsed(nowMs()) : ST.acc; return ST.idx * per + cur; },
+    scopePayload: scopePayload,
+    pause: () => { if (ST.playing) { ST.acc = elapsed(nowMs()); ST.playing = false; ST.t0 = null; updatePlayBtn(); } },
+    play: () => { if (!ST.playing) playBtn.click(); },
+    destroy: () => {
+      ST.active = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVis);
+      if (ro) ro.disconnect();
+    },
+  };
+  root.__rc = API;
+
+  updateU();
+  renderDash();
+  const initialYear = (opts && opts.year && (opts.year === "all" || yearKeys.indexOf(String(opts.year)) >= 0)) ? String(opts.year) : (yearKeys[yearKeys.length - 1] || "all");
+  const activeNow = opts && opts.active === false ? false : true;
+  ST.active = activeNow;
+  setYear(initialYear);
+  if (!activeNow) setActive(false);
+  return API;
+}
+
+/* ── 앱 쪽: 시트·로컬 JSON 에서 리캡 데이터 불러오기 / 저장 / 공유 ── */
+const recapView = (() => {
+  const LS_KEY = "kpm.recap.v1";
+  const RV = { loaded: false, source: "none", cloudMsg: "", origin: null, places: [], trips: [], years: [], player: null, shareScope: "year", busy: false };
+
+  function readLocal() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      return normDataset(o);
+    } catch { return null; }
+  }
+  function writeLocal() {
+    try {
+      if (!RV.trips.length) { localStorage.removeItem(LS_KEY); return; }
+      localStorage.setItem(LS_KEY, JSON.stringify({ origin: RV.origin, places: RV.places, trips: RV.trips, years: RV.years, savedAt: Date.now() }));
+    } catch {}
+  }
+
+  function num(v, d = 0) { const n = Number(v); return Number.isFinite(n) ? n : d; }
+  function normPlace(p) {
+    if (!p || !p.full) return null;
+    return {
+      full: String(p.full), short: String(p.short || recapShortName(p.full.split(" ").pop())),
+      prov: String(p.prov || ""), region: RECAP_REGS.includes(p.region) ? p.region : (RECAP_REG_OF_SIDO[p.prov] || "수도권"),
+      x: num(p.x), y: num(p.y), days: num(p.days), lab: p.lab === true || p.lab === 1 || p.lab === "TRUE" || p.lab === "true" || p.lab === "1" ? 1 : 0,
+      dx: num(p.dx), dy: num(p.dy), an: String(p.an || "start"),
+      origin: p.origin === true || p.origin === "TRUE" || p.origin === "true" || p.origin === 1 || p.origin === "1",
+    };
+  }
+  function normTrip(t) {
+    if (!t) return null;
+    const start = String(t.start || t.s || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return null;
+    let places = t.places || t.p || [];
+    if (typeof places === "string") places = places.split(/[|,]/).map((x) => x.trim()).filter(Boolean);
+    places = places.map(String).filter(Boolean);
+    if (!places.length) return null;
+    const end = String(t.end || t.e || start).slice(0, 10) || start;
+    let days = num(t.days != null ? t.days : t.d, 0);
+    if (!days) { const dt = (Date.parse(end) - Date.parse(start)) / 86400000; days = Math.max(1, Math.round(dt) + 1); }
+    const region = RECAP_REGS.includes(t.region || t.r) ? (t.region || t.r) : "수도권";
+    return {
+      id: String(t.id || ("rc_" + start + "_" + Math.random().toString(36).slice(2, 7))),
+      start, end, days, region, places,
+      km: Math.round(num(t.km) * 10) / 10, straightKm: Math.round(num(t.straightKm != null ? t.straightKm : t.sk) * 10) / 10,
+      photos: num(t.photos != null ? t.photos : t.ph, 0), memo: String(t.memo || ""),
+      createdAt: String(t.createdAt || ""), updatedAt: String(t.updatedAt || ""),
+    };
+  }
+  function normYear(y) {
+    if (!y) return null;
+    const year = String(y.year || "").trim();
+    if (!/^\d{4}$/.test(year)) return null;
+    return { year, dwl: num(y.dwl), span: num(y.span), photos: num(y.photos) };
+  }
+  function normDataset(d) {
+    if (!d || typeof d !== "object") return null;
+    let places = (d.places || []).map(normPlace).filter(Boolean);
+    let origin = normPlace(d.origin);
+    if (!origin) origin = places.find((p) => p.origin) || null;
+    if (origin && !places.some((p) => p.full === origin.full)) places = places.concat([{ ...origin, origin: true }]);
+    const trips = (d.trips || []).map(normTrip).filter(Boolean);
+    const years = (d.years || []).map(normYear).filter(Boolean);
+    return { origin, places, trips, years };
+  }
+  function applyDataset(dst, src) {
+    dst.origin = src.origin || null;
+    dst.places = src.places || [];
+    dst.trips = (src.trips || []).slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    dst.years = src.years || [];
+  }
+  function hasData() { return !!(RV.trips.length && RV.origin && RV.places.length); }
+
+  // ── 페이로드 ──
+  function buildPayload() {
+    const places = {};
+    for (const p of RV.places) places[p.full] = { short: p.short, reg: p.region, prov: p.prov, x: p.x, y: p.y, lab: p.lab, dx: p.dx, dy: p.dy, an: p.an, days: p.days, origin: p.origin };
+    return {
+      provs: RECAP_PROVS,
+      origin: { short: RV.origin.short, x: RV.origin.x, y: RV.origin.y },
+      places,
+      trips: RV.trips.map((t) => ({ s: t.start, e: t.end, d: t.days, r: t.region, p: t.places.slice(), km: t.km, sk: t.straightKm, ph: t.photos })),
+      years: Object.fromEntries(RV.years.map((y) => [y.year, { dwl: y.dwl, span: y.span, photos: y.photos }])),
+    };
+  }
+
+  // ── 불러오기 ──
+  async function load({ fromCloud = true } = {}) {
+    RV.cloudMsg = "";
+    if (fromCloud && cloud.enabled()) {
+      try {
+        const d = await cloud.recapList();
+        const ds = normDataset({ origin: d.origin, places: d.places, trips: d.trips, years: d.years });
+        if (ds && ds.trips.length && ds.origin) {
+          applyDataset(RV, ds); RV.source = "sheet"; RV.loaded = true; writeLocal();
+          return;
+        }
+        // 시트가 비어 있음 → 이 기기 백업이 있으면 그걸 사용
+        const local = readLocal();
+        if (local && local.trips.length && local.origin) { applyDataset(RV, local); RV.source = "local"; RV.loaded = true; return; }
+        applyDataset(RV, { origin: null, places: [], trips: [], years: [] });
+        RV.source = "empty"; RV.loaded = true;
+        return;
+      } catch (e) {
+        const msg = String((e && e.message) || e || "");
+        RV.cloudMsg = msg;
+        RV.source = /알 수 없는 action/.test(msg) ? "old-script" : "cloud-error";
+      }
+    } else {
+      RV.source = cloud.enabled() ? RV.source : "unlinked";
+    }
+    const local = readLocal();
+    if (local && local.trips.length && local.origin) { applyDataset(RV, local); RV.source = (RV.source === "old-script" || RV.source === "cloud-error") ? "local-fallback" : "local"; RV.loaded = true; return; }
+    applyDataset(RV, { origin: null, places: [], trips: [], years: [] });
+    RV.loaded = true;
+  }
+
+  // ── 렌더 ──
+  function srcPill() {
+    const n = RV.trips.length;
+    const yrs = Array.from(new Set(RV.trips.map((t) => t.start.slice(0, 4)))).sort();
+    const yrTxt = yrs.length ? (yrs.length > 1 ? yrs[0] + "–" + yrs[yrs.length - 1] : yrs[0]) : "";
+    let cls = "", txt = "";
+    if (RV.source === "sheet") { cls = "ok"; txt = "☁️ 시트에서 불러옴 · " + n + "회" + (yrTxt ? " (" + yrTxt + ")" : ""); }
+    else if (RV.source === "local" || RV.source === "local-fallback") { cls = "warn"; txt = "📦 이 기기 백업 · " + n + "회" + (yrTxt ? " (" + yrTxt + ")" : ""); }
+    else if (RV.source === "old-script") { cls = "warn"; txt = "☁️ 시트 연결됨 · 리캡 기능 배포 전"; }
+    else if (RV.source === "cloud-error") { cls = "warn"; txt = "☁️ 시트 연결 오류 · 이 기기"; }
+    else if (RV.source === "unlinked") { cls = ""; txt = "📴 시트 미연결 · 이 기기"; }
+    else { cls = ""; txt = "📭 데이터 없음"; }
+    return '<span class="rc-src-pill ' + cls + '" id="rcSourcePill">' + escapeHtml(txt) + "</span>";
+  }
+  function emptyReason() {
+    if (RV.source === "old-script") return "시트는 연결돼 있지만 아직 리캡 기능이 없는 Apps Script 버전이에요. 새 Code.gs를 <b>새 버전으로 배포</b>한 뒤 [시트에서 새로고침]을 눌러 주세요.";
+    if (RV.source === "cloud-error") return "시트에서 불러오지 못했어요 (" + escapeHtml(RV.cloudMsg || "연결 오류") + "). 잠시 뒤 [시트에서 새로고침]을 눌러 보세요.";
+    if (RV.source === "unlinked") return "이 기기는 시트에 연결돼 있지 않아요. ☁️ 구글 드라이브 연동으로 시트를 연결하거나, 아래에서 JSON 파일을 불러오거나 여행을 직접 추가해 보세요.";
+    return "시트의 리캡 탭이 비어 있어요. JSON 파일을 불러오거나 [＋ 여행 추가]로 첫 여행을 남겨 보세요.";
+  }
+
+  function renderEmpty() {
+    const body = $("rcBody");
+    body.innerHTML =
+      '<div class="rc-root rc-empty-root">' +
+        '<div class="rc-empty">' +
+          '<div class="rc-empty-emoji">🧳</div>' +
+          "<h3>리캡 데이터가 아직 없어요</h3>" +
+          "<p>여행 리캡은 <b>비공개 시트</b>나 <b>JSON 파일</b>에서 불러와요.<br>시트에 쌓아 두면 새 기기에서도 그대로 이어집니다.</p>" +
+          '<p class="rc-empty-msg">' + emptyReason() + "</p>" +
+          '<div class="rc-share-row">' +
+            '<button type="button" class="rc-btn rc-primary" id="rcEmptyReload">🔄 시트에서 새로고침</button>' +
+            '<button type="button" class="rc-btn" id="rcEmptyImport">📥 JSON 불러오기</button>' +
+            '<button type="button" class="rc-btn" id="rcEmptyAdd">＋ 여행 추가</button>' +
+            '<button type="button" class="rc-btn" id="rcEmptyExport">💾 JSON 내보내기</button>' +
+          "</div>" +
+        "</div>" +
+      "</div>";
+    const head = $("recapView").querySelector(".rc-head-pill");
+    if (head) head.innerHTML = srcPill();
+    $("rcEmptyReload").onclick = () => reloadFromCloud(true);
+    $("rcEmptyImport").onclick = () => $("rcImportInput").click();
+    $("rcEmptyAdd").onclick = () => openAddTrip();
+    $("rcEmptyExport").onclick = () => exportJson();
+  }
+
+  function renderData() {
+    if (!hasData()) { renderEmpty(); return; }
+    const prevYear = RV.player ? RV.player.getYear() : null;
+    if (RV.player) { try { RV.player.destroy(); } catch {} RV.player = null; }
+    const body = $("rcBody");
+    body.innerHTML = '<div id="rcMount" class="rc-root"></div>';
+    const mount = $("rcMount");
+    const payload = buildPayload();
+    RV.player = recapBoot(mount, payload, { active: false, year: prevYear });
+    // 앱 전용 카드(공유·데이터 관리) — 공유용 단일 HTML 에는 들어가지 않는다
+    const ext = document.createElement("div");
+    ext.className = "rc-ext";
+    ext.innerHTML =
+      '<div class="rc-card rc-share" id="rcShareCard">' +
+        '<div class="rc-card-title">공유 <span>앱·계정 없는 사람에게도 · 읽기 전용으로</span></div>' +
+        '<div class="rc-share-row">' +
+          '<div class="rc-seg" id="rcShareScope" role="group" aria-label="공유 범위">' +
+            '<button type="button" data-scope="year" class="on" aria-pressed="true" id="rcScopeYear">선택한 연도</button>' +
+            '<button type="button" data-scope="all" aria-pressed="false">전체 기간</button>' +
+          "</div>" +
+          '<button type="button" class="rc-btn rc-primary" id="rcShareHtml">📤 HTML 공유/저장</button>' +
+          '<button type="button" class="rc-btn" id="rcShareImg">🖼️ 요약 이미지 저장/공유</button>' +
+        "</div>" +
+        '<p class="rc-share-note" id="rcShareNote"></p>' +
+      "</div>" +
+      '<div class="rc-card rc-data" id="rcDataCard">' +
+        '<div class="rc-card-title">리캡 데이터 <span id="rcDataStatus"></span></div>' +
+        '<div class="rc-share-row">' +
+          '<button type="button" class="rc-btn" id="rcReload">🔄 시트에서 새로고침</button>' +
+          '<button type="button" class="rc-btn" id="rcAddTrip">＋ 여행 추가</button>' +
+          '<button type="button" class="rc-btn" id="rcImportBtn">📥 JSON 불러오기</button>' +
+          '<button type="button" class="rc-btn" id="rcExportBtn">💾 JSON 내보내기</button>' +
+          (cloud.enabled() ? '<button type="button" class="rc-btn" id="rcPushBtn" hidden>⬆️ 이 기기 데이터를 시트에 올리기</button>' : "") +
+        "</div>" +
+        '<details class="rc-trips" id="rcTripList"><summary>여행 목록 <span id="rcTripCount"></span></summary><div class="rc-trip-list" id="rcTripRows"></div></details>' +
+        '<p class="rc-share-note" id="rcDataNote"></p>' +
+      "</div>";
+    mount.appendChild(ext);
+    bindExt();
+    RV.player.setActive(state.view === "recap");
+    fillExt();
+  }
+
+  function fillExt() {
+    const pillEl = $("recapView").querySelector(".rc-head-pill");
+    if (pillEl) pillEl.innerHTML = srcPill();
+    const p = RV.player; if (!p) return;
+    const y = p.getYear();
+    const years = Array.from(new Set(RV.trips.map((t) => t.start.slice(0, 4)))).sort();
+    const yrLabel = y === "all" ? "전체 기간 (" + (years.length > 1 ? years[0] + "–" + years[years.length - 1] : years[0]) + ")" : y + "년";
+    const scYear = $("rcScopeYear");
+    if (scYear) scYear.textContent = y === "all" ? "전체 기간" : y + "년만";
+    qa("#rcShareScope button").forEach((b) => { const on = b.dataset.scope === RV.shareScope; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    const scopeTxt = RV.shareScope === "all" ? "전체 기간 (" + (years.length > 1 ? years[0] + "–" + years[years.length - 1] : years[0]) + ")" : (y === "all" ? "전체 기간" : y + "년");
+    const noteEl = $("rcShareNote");
+    if (noteEl) noteEl.innerHTML = "공유 범위: <b>" + escapeHtml(scopeTxt) + "</b> · 공유 파일에는 <b>시트 주소·토큰·계정 정보가 들어가지 않아요</b>. 받은 사람은 앱 설치 없이 열어 동선을 재생해 볼 수 있어요.";
+    const st = $("rcDataStatus");
+    if (st) st.textContent = (RV.source === "sheet" ? "☁️ 시트" : RV.source === "local" || RV.source === "local-fallback" ? "📦 이 기기 백업" : "📭 없음") + " · " + RV.trips.length + "회 · " + years.length + "개 연도";
+    const note = $("rcDataNote");
+    if (note) {
+      let t = "여행을 추가하면 연도별 집계·비교표·하이라이트가 자동으로 다시 계산돼요. 시트에 연결돼 있으면 저장과 동시에 시트에도 반영돼요.";
+      if (RV.source === "old-script") t = "⚠️ 시트는 연결됐지만 Apps Script가 이전 버전이에요. 새 Code.gs를 새 버전으로 배포하면 시트 저장·불러오기가 켜져요. 지금은 이 기기 백업에만 저장돼요.";
+      else if (RV.source === "cloud-error") t = "⚠️ 시트에서 불러오지 못했어요 (" + (RV.cloudMsg || "연결 오류") + "). 이 기기 백업으로 보여 주고 있어요.";
+      else if (RV.source === "unlinked") t = "ℹ️ 시트에 연결되지 않은 기기예요. 기록은 이 브라우저에만 저장되고, JSON 내보내기로 옮길 수 있어요.";
+      note.textContent = t;
+    }
+    const cnt = $("rcTripCount"); if (cnt) cnt.textContent = RV.trips.length + "회";
+    const rows = $("rcTripRows");
+    if (rows) {
+      rows.innerHTML = RV.trips.slice().reverse().map((t) => {
+        const names = t.places.map((f) => { const p = RV.places.find((x) => x.full === f); return p ? p.short : f; }).join(" · ");
+        return '<div class="rc-trip-row" data-id="' + escapeHtml(t.id) + '"><span class="rc-tr-date">' + escapeHtml(t.start + (t.end !== t.start ? "~" + t.end.slice(5) : "")) + '</span>' +
+          '<span class="rc-tr-name">' + escapeHtml(names) + '</span><span class="rc-tr-km">' + Math.round(t.km).toLocaleString("ko-KR") + ' km</span>' +
+          '<button type="button" class="rc-tr-del" data-del="' + escapeHtml(t.id) + '">삭제</button></div>';
+      }).join("");
+    }
+    const pushBtn = $("rcPushBtn");
+    if (pushBtn) pushBtn.hidden = !(cloud.enabled() && (RV.source === "local" || RV.source === "local-fallback") && RV.trips.length > 0);
+  }
+  function qa(sel) { return Array.from(document.querySelectorAll(sel)); }
+
+  function bindExt() {
+    // 연도 버튼을 누르면 공유 범위 표시도 갱신
+    const yearSeg = $("rcMount").querySelector("[data-rc=yearSeg]");
+    if (yearSeg) yearSeg.addEventListener("click", () => setTimeout(fillExt, 0));
+
+    qa("#rcShareScope button").forEach((b) => b.addEventListener("click", () => { RV.shareScope = b.dataset.scope; fillExt(); }));
+    $("rcShareHtml").addEventListener("click", onShareHtml);
+    $("rcShareImg").addEventListener("click", onShareImg);
+    $("rcReload").addEventListener("click", () => reloadFromCloud(false));
+    $("rcAddTrip").addEventListener("click", () => openAddTrip());
+    $("rcImportBtn").addEventListener("click", () => $("rcImportInput").click());
+    $("rcExportBtn").addEventListener("click", () => exportJson());
+    const pushBtn = $("rcPushBtn");
+    if (pushBtn) pushBtn.addEventListener("click", pushLocalToSheet);
+    $("rcTripRows").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-del]");
+      if (!btn) return;
+      const id = btn.dataset.del;
+      const t = RV.trips.find((x) => x.id === id);
+      if (!t) return;
+      const ok = await confirmAction("이 여행(" + t.start + ")을 리캡에서 지울까요? 시트에 연결돼 있으면 시트에서도 함께 지워요.", { ok: "지우기" });
+      if (!ok) return;
+      RV.trips = RV.trips.filter((x) => x.id !== id);
+      writeLocal();
+      if (cloud.enabled() && cloud.recapAvailable()) {
+        try { await cloud.recapDeleteTrip(id); } catch (err) { toast("시트 삭제는 실패했어요 · 이 기기에서만 지웠어요"); }
+      }
+      renderData();
+    });
+  }
+
+  async function reloadFromCloud(silent) {
+    if (RV.busy) return;
+    RV.busy = true;
+    try {
+      await load({ fromCloud: true });
+      renderData();
+      if (!silent) toast(RV.source === "sheet" ? "시트에서 리캡을 불러왔어요 ✨" : "이 기기 백업을 보고 있어요");
+    } finally { RV.busy = false; }
+  }
+
+  // ── JSON 내보내기/불러오기 ──
+  function exportJson() {
+    const data = {
+      app: "korea-photo-map-recap", version: 1, exportedAt: new Date().toISOString(),
+      origin: RV.origin, places: RV.places, trips: RV.trips, years: RV.years,
+    };
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    triggerDownload(blob, "여행리캡-백업-" + new Date().toISOString().slice(0, 10) + ".json");
+    toast("리캡 JSON 백업을 내려받았어요");
+  }
+  async function importJsonFile(file) {
+    try {
+      const text = await file.text();
+      const raw = JSON.parse(text);
+      // 통합 리캡 JSON(reports 빌더 스키마)도 그대로 받아들인다
+      let ds = normDataset(raw);
+      if ((!ds || !ds.trips.length) && raw && raw.data) ds = normDataset(raw.data);
+      if (!ds || !ds.trips.length || !ds.origin) { toast("리캡 JSON 형식이 아니에요"); return; }
+      applyDataset(RV, ds);
+      RV.source = RV.source === "sheet" ? "local" : RV.source;
+      writeLocal();
+      renderData();
+      toast("리캡 " + RV.trips.length + "회를 불러왔어요 ✨");
+    } catch (e) { toast("JSON을 읽지 못했어요: " + ((e && e.message) || e)); }
+  }
+  async function pushLocalToSheet() {
+    if (!cloud.enabled() || !cloud.recapAvailable()) { toast("시트 리캡 기능을 쓸 수 없어요"); return; }
+    const ok = await confirmAction("시트의 리캡 데이터를 이 기기 데이터(여행 " + RV.trips.length + "건)로 통째로 바꿀까요? 기존 여행기록·사진 탭은 그대로예요.", { ok: "통째로 바꾸기" });
+    if (!ok) return;
+    try {
+      toast("시트에 올리는 중…");
+      const r = await cloud.recapImport({ places: RV.places, trips: RV.trips, years: RV.years, mode: "replace" });
+      toast("시트에 올렸어요 · 여행 " + ((r && r.trips) || 0) + "건 반영");
+      await reloadFromCloud(true);
+    } catch (e) { toast("시트에 올리지 못했어요: " + ((e && e.message) || e)); }
+  }
+
+  // ── 여행 추가 모달 ──
+  let addOverlay = null;
+  function regionByCode(code) { return state.map.regionByCode.get(code); }
+  function allRegions() { return state.data.regions; }
+
+  function ensureAddModal() {
+    if (addOverlay) return addOverlay;
+    addOverlay = document.createElement("div");
+    addOverlay.className = "rc-modal-overlay";
+    addOverlay.id = "rcAddOverlay";
+    addOverlay.hidden = true;
+    addOverlay.innerHTML =
+      '<div class="rc-modal" role="dialog" aria-modal="true" aria-labelledby="rcAddTitle">' +
+        '<div class="rc-modal-head"><h3 id="rcAddTitle">＋ 여행 추가</h3><button type="button" class="rc-chip-x" id="rcAddClose" aria-label="닫기">×</button></div>' +
+        '<div class="rc-modal-body">' +
+          '<div class="rc-field" id="rcOriginField"><span>출발 거점 (처음 한 번만)</span><select id="rcOriginSelect"></select></div>' +
+          '<div class="rc-field-row2">' +
+            '<label class="rc-field"><span>시작일</span><input type="date" id="rcAddStart" /></label>' +
+            '<label class="rc-field"><span>종료일 (하루면 그대로)</span><input type="date" id="rcAddEnd" /></label>' +
+          "</div>" +
+          '<label class="rc-field"><span>권역</span><select id="rcAddRegion">' + RECAP_REGS.map((r) => '<option value="' + r + '">' + r + "</option>").join("") + "</select></label>" +
+          '<div class="rc-field"><span>방문한 곳 (간 순서대로 추가)</span>' +
+            '<div class="rc-pick-row"><select id="rcPlaceSelect"></select><button type="button" class="rc-btn rc-primary" id="rcPlaceAdd" style="min-width:auto">＋ 추가</button></div>' +
+            '<div class="rc-chips" id="rcPlaceChips"></div>' +
+          "</div>" +
+          '<div class="rc-field-row2">' +
+            '<label class="rc-field"><span>이동거리 km (비우면 자동 계산)</span><input type="number" step="0.1" min="0" id="rcAddKm" placeholder="자동" /></label>' +
+            '<label class="rc-field"><span>사진 수 (선택)</span><input type="number" step="1" min="0" id="rcAddPhotos" placeholder="0" /></label>' +
+          "</div>" +
+          '<label class="rc-field"><span>메모 (선택 · 공유 파일에는 들어가지 않아요)</span><input type="text" id="rcAddMemo" maxlength="120" placeholder="예: 할머니댁 방문" /></label>' +
+          '<p class="rc-modal-note" id="rcAddNote"></p>' +
+        "</div>" +
+        '<div class="rc-modal-foot"><button type="button" class="rc-btn" id="rcAddCancel">취소</button><button type="button" class="rc-btn rc-primary" id="rcAddSave">저장</button></div>' +
+      "</div>";
+    document.body.appendChild(addOverlay);
+    addOverlay.addEventListener("click", (e) => { if (e.target === addOverlay) closeAddModal(); });
+    $("rcAddClose").onclick = closeAddModal;
+    $("rcAddCancel").onclick = closeAddModal;
+    $("rcAddSave").onclick = saveAddTrip;
+    $("rcPlaceAdd").onclick = addPlaceChip;
+    $("rcPlaceChips").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-rm]");
+      if (!b) return;
+      addState.places.splice(Number(b.dataset.rm), 1);
+      renderAddChips(); updateAddPreview();
+    });
+    $("rcAddStart").addEventListener("change", () => { if (!$("rcAddEnd").value || $("rcAddEnd").value < $("rcAddStart").value) $("rcAddEnd").value = $("rcAddStart").value; updateAddPreview(); });
+    $("rcAddRegion").addEventListener("change", () => {});
+    $("rcPlaceSelect").addEventListener("change", updateAddPreview);
+    return addOverlay;
+  }
+  const addState = { places: [], originFull: "" };
+
+  function fillRegionSelect(sel, selectedFull) {
+    const groups = new Map();
+    for (const s of state.data.sidoOrder) groups.set(s, []);
+    for (const r of allRegions()) { if (!groups.has(r.sido)) groups.set(r.sido, []); groups.get(r.sido).push(r); }
+    let html = "";
+    for (const [sido, list] of groups) {
+      list.sort((a, b) => a.name.localeCompare(b.name, "ko"));
+      html += '<optgroup label="' + escapeHtml(state.data.sidoFull[sido] || sido) + '">';
+      for (const r of list) {
+        const full = r.name === (r.sidoFull || state.data.sidoFull[r.sido]) ? r.sidoFull : (r.sidoFull || state.data.sidoFull[r.sido]) + " " + r.name;
+        html += '<option value="' + escapeHtml(full) + '"' + (full === selectedFull ? " selected" : "") + ">" + escapeHtml(sido + " " + r.name) + "</option>";
+      }
+      html += "</optgroup>";
+    }
+    sel.innerHTML = html;
+  }
+  function regionByFull(full) {
+    for (const r of allRegions()) {
+      const sf = r.sidoFull || state.data.sidoFull[r.sido] || "";
+      const f = r.name === sf ? sf : sf + " " + r.name;
+      if (f === full) return r;
+    }
+    return null;
+  }
+
+  function openAddTrip() {
+    ensureAddModal();
+    addState.places = [];
+    const today = new Date().toISOString().slice(0, 10);
+    $("rcAddStart").value = today; $("rcAddEnd").value = today;
+    $("rcAddKm").value = ""; $("rcAddPhotos").value = ""; $("rcAddMemo").value = "";
+    // 거점: 이미 있으면 그 주소로 고정
+    const hasOrigin = !!(RV.origin && RV.origin.full);
+    $("rcOriginField").hidden = hasOrigin;
+    if (!hasOrigin) fillRegionSelect($("rcOriginSelect"), "");
+    addState.originFull = hasOrigin ? RV.origin.full : "";
+    fillRegionSelect($("rcPlaceSelect"), "");
+    renderAddChips(); updateAddPreview();
+    addOverlay.hidden = false;
+  }
+  function closeAddModal() { if (addOverlay) addOverlay.hidden = true; }
+
+  function addPlaceChip() {
+    const full = $("rcPlaceSelect").value;
+    if (!full) return;
+    if (addState.places.includes(full)) { toast("이미 추가한 곳이에요"); return; }
+    addState.places.push(full);
+    renderAddChips(); updateAddPreview();
+  }
+  function renderAddChips() {
+    $("rcPlaceChips").innerHTML = addState.places.map((full, i) => {
+      const r = regionByFull(full);
+      const label = r ? r.name : full;
+      return '<span class="rc-chip">' + (i + 1) + ". " + escapeHtml(label) + '<button type="button" data-rm="' + i + '" aria-label="빼기">×</button></span>';
+    }).join("") || '<span class="rc-modal-note">아직 추가한 곳이 없어요.</span>';
+  }
+  function placeRowFor(full) {
+    // 이미 아는 장소면 시트에 저장된 좌표를, 새 장소면 지역 중심으로 계산
+    const hit = RV.places.find((p) => p.full === full);
+    if (hit) return hit;
+    const r = regionByFull(full);
+    if (!r) return null;
+    return recapPlaceFromRegion(r);
+  }
+  function originFor(full) {
+    const hit = RV.places.find((p) => p.full === full && p.origin);
+    if (hit) return hit;
+    const r = regionByFull(full);
+    if (!r) return null;
+    const p = recapPlaceFromRegion(r);
+    return { ...p, days: 0, lab: 1, dx: 10, dy: 5, an: "start", origin: true };
+  }
+  function calcKm(originRow, placeRows) {
+    if (!originRow || !placeRows.length) return { sk: 0, km: 0 };
+    const pts = [originRow].concat(placeRows).concat([originRow]).map((p) => recapLatLonFromXY(p.x, p.y));
+    let sk = 0;
+    for (let i = 0; i < pts.length - 1; i++) sk += haversineKm(pts[i], pts[i + 1]);
+    sk = Math.round(sk * 10) / 10;
+    return { sk, km: Math.round(sk * 1.2 * 10) / 10 };
+  }
+  function updateAddPreview() {
+    const note = $("rcAddNote"); if (!note) return;
+    const origin = originFor($("rcOriginField").hidden ? addState.originFull : $("rcOriginSelect").value);
+    const rows = addState.places.map(placeRowFor).filter(Boolean);
+    const c = calcKm(origin, rows);
+    // 권역 자동 제안 (첫 방문지 기준)
+    const first = rows[0];
+    if (first && first.region) $("rcAddRegion").value = first.region;
+    let s = "이동거리 자동 계산: 약 " + c.km.toLocaleString("ko-KR") + " km (왕복 포함 · 직선 " + c.sk + " km × 1.2 보정).";
+    if (!origin) s += " 출발 거점을 먼저 골라 주세요.";
+    note.textContent = s;
+  }
+
+  async function saveAddTrip() {
+    const originFull = $("rcOriginField").hidden ? addState.originFull : $("rcOriginSelect").value;
+    const originRow = originFor(originFull);
+    if (!originRow) { toast("출발 거점을 골라 주세요"); return; }
+    const start = $("rcAddStart").value, end = $("rcAddEnd").value || start;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) { toast("시작일을 넣어 주세요"); return; }
+    if (end < start) { toast("종료일이 시작일보다 빨라요"); return; }
+    if (!addState.places.length) { toast("방문한 곳을 하나 이상 추가해 주세요"); return; }
+    const rows = addState.places.map(placeRowFor).filter(Boolean);
+    const days = Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1;
+    const calc = calcKm(originRow, rows);
+    const kmInput = $("rcAddKm").value.trim();
+    const km = kmInput !== "" ? Math.round(Number(kmInput) * 10) / 10 : calc.km;
+    const now = new Date().toISOString();
+    const trip = {
+      id: "rc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      start, end, days, region: $("rcAddRegion").value || rows[0]?.region || "수도권",
+      places: addState.places.slice(), km, straightKm: calc.sk,
+      photos: Math.max(0, Math.round(Number($("rcAddPhotos").value) || 0)),
+      memo: $("rcAddMemo").value.trim(), createdAt: now, updatedAt: now,
+    };
+    // 새 장소 행 추가
+    const newPlaces = [];
+    for (const r of rows) if (!RV.places.some((p) => p.full === r.full)) newPlaces.push(r);
+    const newOrigin = !(RV.origin && RV.origin.full) ? { ...originRow, origin: true } : null;
+    if (newOrigin) RV.places = RV.places.concat([newOrigin]);
+    RV.places = RV.places.concat(newPlaces);
+    RV.origin = RV.origin || newOrigin;
+    RV.trips = RV.trips.concat([trip]).sort((a, b) => a.start.localeCompare(b.start));
+    writeLocal();
+    closeAddModal();
+    renderData();
+    // 시트 반영
+    let sheetOk = false, sheetErr = "";
+    if (cloud.enabled() && cloud.recapAvailable()) {
+      try {
+        await cloud.recapSaveTrip(trip, { place: newPlaces, origin: newOrigin });
+        sheetOk = true;
+      } catch (e) { sheetErr = (e && e.message) || String(e); }
+    }
+    if (sheetOk) { RV.source = "sheet"; fillExt(); toast("여행을 추가했어요 ✨ 시트에도 저장했어요"); }
+    else if (cloud.enabled()) toast("여행을 추가했어요 · " + (sheetErr ? "시트 저장 실패(" + sheetErr + ")" : "이 기기에만 저장됐어요"));
+    else toast("여행을 추가했어요 ✨ 이 기기에 저장했어요");
+    // 새 연도가 생기면 그 연도를 선택
+    const y = start.slice(0, 4);
+    if (RV.player && RV.player.getYear() !== y) { try { RV.player.setYear(y); fillExt(); } catch {} }
+  }
+
+  // ── 공유: 단일 HTML ──
+  const SHARE_BASE_CSS = "html{background:#040a15}body{margin:0}";
+  function scopeForShare() {
+    const p = RV.player;
+    const curYear = p ? p.getYear() : "all";
+    if (RV.shareScope === "all" || curYear === "all") return "all";
+    return curYear;
+  }
+  function sharePayload() {
+    const y = scopeForShare();
+    const all = y === "all" ? RV.trips : RV.trips.filter((t) => t.start.slice(0, 4) === y);
+    const used = new Set(); all.forEach((t) => t.places.forEach((f) => used.add(f)));
+    const places = {};
+    for (const p of RV.places) {
+      if (!used.has(p.full)) continue;
+      places[p.full] = { short: p.short, reg: p.region, prov: p.prov, x: p.x, y: p.y, lab: p.lab ? 1 : 0, dx: p.dx, dy: p.dy, an: p.an, days: p.days || 0 };
+    }
+    const years = {};
+    for (const yr of RV.years) if (y === "all" || yr.year === y) years[yr.year] = { dwl: yr.dwl, span: yr.span, photos: yr.photos };
+    return {
+      provs: RECAP_PROVS,
+      origin: { short: RV.origin.short, x: RV.origin.x, y: RV.origin.y },
+      places,
+      trips: all.map((t) => ({ s: t.start, e: t.end, d: t.days, r: t.region, p: t.places.slice(), km: t.km, sk: t.straightKm, ph: t.photos })),
+      years,
+    };
+  }
+  function shareScopeLabel() {
+    const y = scopeForShare();
+    if (y === "all") {
+      const ys = Array.from(new Set(RV.trips.map((t) => t.start.slice(0, 4)))).sort();
+      return ys.length > 1 ? ys[0] + "–" + ys[ys.length - 1] : ys[0];
+    }
+    return y;
+  }
+  function buildShareHtml(payload, scopeLabel) {
+    const css = (document.getElementById("recapStyle") || {}).textContent || "";
+    const data = JSON.stringify(payload).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    const title = "우리가족 여행 리캡 · " + scopeLabel;
+    return "<!doctype html>\n<html lang=\"ko\" class=\"rc-html\">\n<head>\n<meta charset=\"utf-8\" />\n" +
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" />\n" +
+      "<meta name=\"color-scheme\" content=\"dark\" />\n" +
+      "<title>" + title.replace(/</g, "&lt;") + "</title>\n" +
+      "<style>" + SHARE_BASE_CSS + "\n" + css + "</style>\n</head>\n<body class=\"rc-standalone\">\n" +
+      "<div id=\"rcRoot\" class=\"rc-root\"></div>\n" +
+      "<script>\n" + recapBoot.toString() + "\nrecapBoot(document.getElementById('rcRoot'), " + data + ", { standalone: true });\n<\/script>\n</body>\n</html>\n";
+  }
+  function shareFileOrDownload(blob, filename, title) {
+    try {
+      const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        return navigator.share({ files: [file], title: title }).then(() => "shared").catch((err) => {
+          if (err && err.name === "AbortError") return "canceled";
+          triggerDownload(blob, filename); return "downloaded";
+        });
+      }
+    } catch {}
+    triggerDownload(blob, filename);
+    return Promise.resolve("downloaded");
+  }
+  async function onShareHtml() {
+    if (!hasData()) return;
+    const payload = sharePayload();
+    const label = shareScopeLabel();
+    const html = buildShareHtml(payload, label);
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const filename = "여행리캡-" + label + ".html";
+    const r = await shareFileOrDownload(blob, filename, "우리가족 여행 리캡 " + label);
+    if (r === "shared") toast("리캡 HTML을 공유했어요 📤");
+    else if (r === "downloaded") toast("리캡 HTML을 저장했어요 · 앱 없이 열려요 📤");
+    else if (r === "canceled") toast("공유를 취소했어요");
+  }
+
+  // ── 공유: 요약 이미지 카드 (1080×1350 PNG) ──
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function pathBBox(provs) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of provs) {
+      const re = /(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g; let m;
+      while ((m = re.exec(p.d))) { const x = +m[1], y = +m[2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    return { x0, y0, x1, y1 };
+  }
+  function statsOf(ts, yearsRows, yearSel) {
+    const yearKeys = Array.from(new Set(ts.map((t) => t.s.slice(0, 4)))).sort();
+    const ys = yearSel === "all" ? yearKeys : [yearSel];
+    let km = 0, sk = 0, dwl = 0, span = 0, photos = 0, far = 0, cap = 0; const placeSet = new Set(); let longest = null; const byReg = {};
+    for (const t of ts) {
+      km += +t.km || 0; sk += +t.sk || 0;
+      const r = RECAP_REGS.includes(t.r) ? t.r : "수도권";
+      byReg[r] = (byReg[r] || 0) + 1; if (r === "수도권") cap++; else far++;
+      t.p.forEach((k) => placeSet.add(k));
+      if (!longest || (+t.km || 0) > (+longest.km || 0)) longest = t;
+    }
+    const ymap = {}; (yearsRows || []).forEach((y) => (ymap[y.year] = y));
+    for (const y of ys) {
+      const sup = ymap[y] || {};
+      const yts = ts.filter((t) => t.s.slice(0, 4) === y);
+      span += +sup.span > 0 ? +sup.span : (y % 4 === 0 ? 366 : 365);
+      dwl += +sup.dwl > 0 ? +sup.dwl : 0;
+      photos += +sup.photos > 0 ? +sup.photos : yts.reduce((a, t) => a + (+t.ph || 0), 0);
+    }
+    return { trips: ts.length, km, sk, dwl, span, photos, far, cap, places: placeSet.size, longest, byReg, yearKeys };
+  }
+  function renderShareCard(yearSel) {
+    const allRaw = yearSel === "all" ? RV.trips : RV.trips.filter((t) => t.start.slice(0, 4) === yearSel);
+    const all = allRaw.map((t) => ({ s: t.start, e: t.end, d: t.days, r: t.region, p: t.places.slice(), km: t.km, sk: t.straightKm, ph: t.photos }));
+    const plMap = {}; RV.places.forEach((p) => (plMap[p.full] = p));
+    const years = Array.from(new Set(all.map((t) => t.s.slice(0, 4)))).sort();
+    const st = statsOf(all, RV.years, yearSel);
+    const W = 1080, H = 1350;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    // 배경
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#071023"); bg.addColorStop(0.55, "#040b17"); bg.addColorStop(1, "#02060d");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    let rg = ctx.createRadialGradient(W / 2, -60, 40, W / 2, -60, 760);
+    rg.addColorStop(0, "rgba(46,92,186,.5)"); rg.addColorStop(1, "rgba(46,92,186,0)");
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, 700);
+    rg = ctx.createRadialGradient(W * 0.9, H * 1.02, 40, W * 0.9, H * 1.02, 620);
+    rg.addColorStop(0, "rgba(93,66,196,.34)"); rg.addColorStop(1, "rgba(93,66,196,0)");
+    ctx.fillStyle = rg; ctx.fillRect(0, H - 640, W, 640);
+    // 별 점
+    for (let i = 0; i < 140; i++) {
+      const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * W;
+      const y = (Math.sin(i * 78.233) * 12543.123 % 1 + 1) % 1 * H;
+      ctx.fillStyle = "rgba(180,210,255," + (0.10 + (i % 5) * 0.05) + ")";
+      ctx.beginPath(); ctx.arc(x, y, (i % 3 === 0) ? 1.6 : 1.0, 0, 6.283); ctx.fill();
+    }
+
+    const label = yearSel === "all" ? (years.length > 1 ? years[0] + "–" + years[years.length - 1] : years[0]) : yearSel;
+    const title = yearSel === "all" ? (years.length > 1 ? years[0] + "–" + years[years.length - 1] + " Recap" : years[0] + " Recap") : yearSel + " Recap";
+
+    // 헤더
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#e9c27a"; ctx.font = "600 26px Georgia, 'Times New Roman', serif";
+    ctx.fillText("FAMILY TRAVEL RECAP", W / 2, 76);
+    ctx.fillStyle = "#e9c27a"; ctx.font = "italic 700 88px Georgia, 'Times New Roman', serif";
+    ctx.shadowColor = "rgba(233,194,122,.45)"; ctx.shadowBlur = 26;
+    ctx.fillText(title, W / 2, 168); ctx.shadowBlur = 0;
+    ctx.fillStyle = "#9db4d6"; ctx.font = "600 28px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+    ctx.fillText("우리가족 여행기록 · " + st.trips + "회 · " + Math.round(st.km).toLocaleString("ko-KR") + " km", W / 2, 214);
+
+    // 지도 영역
+    const bb = pathBBox(RECAP_PROVS);
+    const mapTop = 250, mapH = 800;
+    const sc = Math.min((W - 120) / (bb.x1 - bb.x0), mapH / (bb.y1 - bb.y0));
+    const ox = (W - (bb.x1 - bb.x0) * sc) / 2 - bb.x0 * sc;
+    const oy = mapTop - bb.y0 * sc;
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(sc, sc);
+    // 땅
+    ctx.fillStyle = "#0e2039"; ctx.strokeStyle = "#3b5f95"; ctx.lineWidth = 0.85 / sc * 1.0; ctx.lineJoin = "round";
+    ctx.shadowColor = "rgba(70,140,255,.25)"; ctx.shadowBlur = 4;
+    for (const p of RECAP_PROVS) { const path = new Path2D(p.d); ctx.fill(path); ctx.stroke(path); }
+    ctx.shadowBlur = 0;
+    // 아크
+    const O = { x: RV.origin.x, y: RV.origin.y };
+    function arcPath(a, b) {
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      let nx = dy / d, ny = -dx / d;
+      if (d < 30) { nx = dy / d; ny = -(Math.abs(dx) + d * 0.35) / d; const nn = Math.hypot(nx, ny) || 1; nx /= nn; ny /= nn; }
+      const bend = Math.max(13, Math.min(d * 0.24, 118));
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx + nx * bend, my + ny * bend, b.x, b.y);
+    }
+    const REGC = { "수도권": "#5fd0ff", "강원": "#7cf7c4", "충청·전라": "#b79cff", "경상": "#ffb266", "제주": "#ff7ab6" };
+    ctx.lineCap = "round";
+    for (const t of all) {
+      let from = O;
+      const col = REGC[t.r] || "#5fd0ff";
+      for (const k of t.p) {
+        const to = plMap[k]; if (!to) continue;
+        ctx.strokeStyle = col; ctx.globalAlpha = 0.42; ctx.lineWidth = 1.7 / sc * 1.25;
+        ctx.shadowColor = col; ctx.shadowBlur = 3;
+        arcPath(from, to); ctx.stroke();
+        from = to;
+      }
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    // 방문 점 + 이름
+    const used = new Set(); all.forEach((t) => t.p.forEach((k) => used.add(k)));
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const k of used) {
+      const m = plMap[k]; if (!m) continue;
+      const col = REGC[m.reg] || "#5fd0ff";
+      ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 2.5;
+      ctx.beginPath(); ctx.arc(m.x, m.y, 2.9, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+      if (m.lab) {
+        ctx.font = "700 11.5px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+        const tx = m.x + (m.dx || 0), ty = m.y + (m.dy || 0);
+        const tw = ctx.measureText(m.short).width;
+        const anchorStart = (m.an || "start") === "start";
+        ctx.textAlign = anchorStart ? "left" : ((m.an === "end") ? "right" : "center");
+        ctx.lineWidth = 3.2; ctx.strokeStyle = "rgba(4,10,21,.92)"; ctx.lineJoin = "round";
+        ctx.strokeText(m.short, tx, ty);
+        ctx.fillStyle = "#cfe2ff"; ctx.fillText(m.short, tx, ty);
+      }
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    // 거점
+    ctx.strokeStyle = "rgba(233,194,122,.55)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(O.x, O.y, 16, 0, 6.283); ctx.stroke();
+    ctx.fillStyle = "#ffe0a0"; ctx.shadowColor = "#e9c27a"; ctx.shadowBlur = 4;
+    ctx.beginPath(); ctx.arc(O.x, O.y, 4.4, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.font = "800 13.5px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+    ctx.textAlign = "left"; ctx.strokeStyle = "rgba(4,10,21,.9)"; ctx.lineWidth = 3.4;
+    ctx.strokeText(RV.origin.short, O.x + 10, O.y + 5); ctx.fillStyle = "#ffdf9e"; ctx.fillText(RV.origin.short, O.x + 10, O.y + 5);
+    ctx.restore();
+
+    // 통계 카드 4개
+    let topPlace = null;
+    for (const p of RV.places) { if (p.origin) continue; if (!topPlace || (p.days || 0) > (topPlace.days || 0)) topPlace = p; }
+    const lg = st.longest;
+    const cells = [
+      { k: st.trips.toLocaleString("ko-KR"), u: "회", lab: "총 여행·외출" },
+      { k: Math.round(st.km).toLocaleString("ko-KR"), u: "km", lab: "총 이동거리" },
+      { k: st.places.toLocaleString("ko-KR"), u: "곳", lab: "방문 시·군·구" },
+      { k: topPlace && topPlace.days > 0 ? topPlace.short : (lg ? Math.round(lg.km).toLocaleString("ko-KR") : "0"), u: topPlace && topPlace.days > 0 ? topPlace.days + "일" : "km", lab: topPlace && topPlace.days > 0 ? "최다 방문지" : "가장 먼 여행" },
+    ];
+    const cw = (W - 120 - 3 * 18) / 4, cy = 1082, ch = 150;
+    cells.forEach((c, i) => {
+      const x = 60 + i * (cw + 18);
+      ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.strokeStyle = "rgba(140,180,255,.22)"; ctx.lineWidth = 1.5;
+      drawRoundRect(ctx, x, cy, cw, ch, 22); ctx.fill(); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#f5f9ff"; ctx.font = "900 44px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+      const numTxt = c.k; const numW = ctx.measureText(numTxt).width;
+      ctx.fillText(numTxt, x + cw / 2 - 14, cy + 72);
+      ctx.fillStyle = "#8fa6c8"; ctx.font = "700 20px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+      ctx.textAlign = "left"; ctx.fillText(c.u, x + cw / 2 - 14 + numW / 2 + 5, cy + 72);
+      ctx.textAlign = "center"; ctx.fillStyle = "#a9c0e0"; ctx.font = "700 21px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+      ctx.fillText(c.lab, x + cw / 2, cy + 118);
+    });
+
+    // 최장 여행 한 줄
+    if (lg) {
+      ctx.textAlign = "center"; ctx.fillStyle = "#8ea6c8"; ctx.font = "600 23px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+      const names = lg.p.map((k) => (plMap[k] ? plMap[k].short : k)).join(" · ");
+      ctx.fillText("가장 먼 여행 · " + names + "  " + Math.round(lg.km).toLocaleString("ko-KR") + " km  ·  타 권역 " + st.far + "회 · 수도권 " + st.cap + "회", W / 2, 1282);
+    }
+    ctx.fillStyle = "#5b7296"; ctx.font = "600 19px -apple-system, 'Malgun Gothic', 'Noto Sans KR', sans-serif";
+    ctx.fillText("여행 사진 지도 · 리캡", W / 2, 1322);
+
+    return cv;
+  }
+
+  let imgOverlay = null, imgBlob = null, imgName = "";
+  function ensureImgModal() {
+    if (imgOverlay) return imgOverlay;
+    imgOverlay = document.createElement("div");
+    imgOverlay.className = "rc-modal-overlay"; imgOverlay.hidden = true; imgOverlay.id = "rcImgOverlay";
+    imgOverlay.innerHTML =
+      '<div class="rc-modal" role="dialog" aria-modal="true" aria-label="요약 이미지 공유">' +
+        '<div class="rc-modal-head"><h3>🖼️ 요약 이미지 카드</h3><button type="button" class="rc-chip-x" id="rcImgClose" aria-label="닫기">×</button></div>' +
+        '<div class="rc-modal-body"><img class="rc-preview-img" id="rcImgPreview" alt="여행 리캡 요약 카드" />' +
+        '<p class="rc-modal-note">기간·횟수·이동거리·방문 곳·최다/최장 여행과 동선 지도를 한 장으로 담았어요. 시트 주소·계정 정보는 들어가지 않아요.</p></div>' +
+        '<div class="rc-modal-foot"><button type="button" class="rc-btn" id="rcImgDownload">⬇️ PNG 저장</button><button type="button" class="rc-btn rc-primary" id="rcImgShare">📤 공유</button></div>' +
+      "</div>";
+    document.body.appendChild(imgOverlay);
+    imgOverlay.addEventListener("click", (e) => { if (e.target === imgOverlay) imgOverlay.hidden = true; });
+    $("rcImgClose").onclick = () => (imgOverlay.hidden = true);
+    $("rcImgDownload").onclick = () => { if (imgBlob) { triggerDownload(imgBlob, imgName); toast("요약 이미지를 저장했어요"); } };
+    $("rcImgShare").onclick = async () => {
+      if (!imgBlob) return;
+      const r = await shareFileOrDownload(imgBlob, imgName, "우리가족 여행 리캡");
+      if (r === "shared") toast("요약 이미지를 공유했어요 📤");
+      else if (r === "downloaded") toast("요약 이미지를 저장했어요 (공유 시트를 지원하지 않는 기기)");
+    };
+    return imgOverlay;
+  }
+  async function onShareImg() {
+    if (!hasData()) return;
+    try {
+      const y = scopeForShare();
+      const cv = renderShareCard(y);
+      const label = shareScopeLabel();
+      imgName = "여행리캡-" + label + ".png";
+      const blob = await new Promise((res) => cv.toBlob((b) => res(b), "image/png"));
+      imgBlob = blob;
+      ensureImgModal();
+      $("rcImgPreview").src = cv.toDataURL("image/png");
+      imgOverlay.hidden = false;
+    } catch (e) {
+      console.error("리캡 이미지 생성 실패", e);
+      toast("요약 이미지를 만들지 못했어요");
+    }
+  }
+
+  // ── 화면 진입 ──
+  function ensureShell() {
+    if ($("rcBody")) return;
+    const view = $("recapView");
+    view.innerHTML =
+      '<div class="subview-head">' +
+        '<div><h2>✨ 우리가족 여행 리캡</h2><p>해마다 쌓이는 여행 기록을 동선 애니메이션과 연도별 비교로 돌아봐요</p></div>' +
+        '<div class="rc-head-pill"></div>' +
+      "</div>" +
+      '<div id="rcBody"></div>' +
+      '<input type="file" id="rcImportInput" accept=".json,application/json" hidden />';
+    $("rcImportInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) importJsonFile(f);
+      e.target.value = "";
+    });
+  }
+
+  async function onShow() {
+    ensureShell();
+    if (!RV.loaded) {
+      $("rcBody").innerHTML = '<div class="rc-root"><div class="rc-empty"><div class="rc-empty-emoji">✨</div><h3>리캡을 불러오는 중…</h3></div></div>';
+      await load({ fromCloud: true });
+      renderData();
+    } else if (RV.player) {
+      RV.player.setActive(true);
+      fillExt();
+    } else {
+      renderData();
+    }
+  }
+  function onHide() { if (RV.player) RV.player.setActive(false); }
+
+  return { onShow, onHide, RV, reloadFromCloud, renderShareCard };
+})();
+
 
 // ── UI 바인딩 ───────────────────────────────────────────────
 function bindUI() {

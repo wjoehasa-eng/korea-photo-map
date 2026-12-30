@@ -1,4 +1,4 @@
-# Apps Script 백엔드 (선택 · 구글 드라이브 연동) — v2.1
+# Apps Script 백엔드 (선택 · 구글 드라이브 연동 + ✨ 리캡) — v3.0
 
 여행 기록을 스프레드시트에, 사진을 드라이브 폴더에 보관하고 싶을 때만 쓰는 부품입니다.
 **넣지 않아도 앱은 지금처럼 이 기기(IndexedDB)에만 저장하며 그대로 동작합니다.**
@@ -13,6 +13,11 @@
   - `사진` : `photoId | tripId | regionCode | driveFileId | fileName | mimeType | isCover | order | createdAt`
   - `지역` : `regionCode | regionName | coverPhotoId | updatedAt` — 지역의 **지도 대표 사진**
   - `설정` : `key | value` (자동 기록용)
+  - **v3.0 리캡 탭** (처음 `recapList` 를 받을 때 자동 생성, 기존 탭은 그대로)
+    - `recap_trips` : `id | start | end | days | region | places | km | straightKm | photos | memo | createdAt | updatedAt`
+      (`places` 는 `경기도 부천시|서울특별시` 처럼 `|` 로 이은 전체 지명)
+    - `recap_places` : `full | short | prov | region | x | y | days | lab | dx | dy | an | origin` (`origin=TRUE` 행이 출발 거점)
+    - `recap_years` : `year | dwl | span | photos` (기록 확인일·그해 일수·사진 총수 보충값)
 - 스프레드시트 ID, `사진` 폴더 ID
 
 > 이 저장소의 `Code.gs`에는 ID 자리표시자(`YOUR_SPREADSHEET_ID`, `YOUR_PHOTO_FOLDER_ID`)와 `SECRET = ""`만 있습니다.
@@ -31,13 +36,14 @@
 5. 나온 웹 앱 주소(`…/exec`)를 앱의 `⋯` → **☁️ 구글 드라이브 연동**에 붙여넣습니다.
    `SECRET` 을 넣었다면 같은 값을 **비밀 토큰** 칸에도 넣고 **연결 테스트** → **이 기기 기록·사진 모두 올리기**.
 
-### 이미 v2로 쓰고 있었다면 (재배포)
+### 이미 쓰고 있었다면 (v3.0 재배포)
 
-1. 기존 Apps Script 프로젝트에 새 `Code.gs`를 붙여넣고 저장합니다.
+1. 기존 Apps Script 프로젝트를 열고, 맨 위의 **설정값(`SPREADSHEET_ID` · `PHOTO_FOLDER_ID` · `SECRET`)은 그대로 둔 채** `Code.gs` 본문만 이 저장소의 새 `Code.gs` 로 바꿔 저장합니다.
+   (저장소의 `Code.gs` 는 자리표시자 템플릿이라 통째로 붙여넣으면 설정값이 덮어써집니다 — 꼭 기존 값 유지)
 2. **배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포**.
-   (`/exec` 주소는 그대로라 앱 설정을 다시 넣을 필요가 없습니다.)
-3. 앱에서 **연결 테스트**를 눌러 `version: "2.1"` 응답이 오는지 확인합니다.
-   태그가 있는 기록을 하나 저장해 `여행기록` 시트에 `tags` 열 값이 들어가는지 보면 확실합니다.
+   (`/exec` 주소는 그대로라 앱 설정·`#s=` 링크를 다시 넣을 필요가 없습니다.)
+3. 앱의 ✨ 리캡 탭에서 **🔄 시트에서 새로고침**을 눌러 리캡 데이터가 뜨는지 확인합니다.
+   연결 테스트(`ping`)의 `version` 이 `3.0`, `recapTrips` 가 리캡 여행 수인지 보면 확실합니다.
 
 ## API (앱이 부르는 것)
 
@@ -51,6 +57,11 @@
 | `setTripCover` | **일기(여행 기록)** 의 대표 사진 |
 | `setRegionCover` | **지도** 에 칠할 지역 대표 사진 |
 | `deletePhoto` / `deleteTrip` | 시트 행 삭제 + 드라이브 파일 휴지통 이동 |
+| `recapList` | 리캡 데이터(`origin`·`places`·`trips`·`years`) 반환 (v3.0) |
+| `recapSaveTrip` | 리캡 여행 추가/수정(id 기준 upsert, `place`·`origin` 을 함께 보내면 장소도 저장) (v3.0) |
+| `recapSavePlace` | 리캡 장소 추가/수정(`full` 기준 upsert) (v3.0) |
+| `recapDeleteTrip` | 리캡 여행 한 건 삭제 (v3.0) |
+| `recapImport` | `mode: 'replace'\|'merge'` 로 리캡 세 탭을 통째로 갈아 끼우거나 합치기 (v3.0) |
 
 ## 동작 규칙
 
